@@ -35,28 +35,28 @@ export function JsonConverterView() {
     lang: string;
     icon: React.ReactNode;
   }[] = [
-    {
-      id: "yaml",
-      label: "JSON to YAML",
-      ext: ".yaml",
-      lang: "yaml",
-      icon: <FileType className="w-4 h-4 text-emerald-400" />,
-    },
-    {
-      id: "xml",
-      label: "JSON to XML",
-      ext: ".xml",
-      lang: "xml",
-      icon: <FileCode className="w-4 h-4 text-amber-400" />,
-    },
-    {
-      id: "csv",
-      label: "JSON to CSV",
-      ext: ".csv",
-      lang: "plaintext",
-      icon: <FileSpreadsheet className="w-4 h-4 text-sky-400" />,
-    },
-  ];
+      {
+        id: "yaml",
+        label: "JSON to YAML",
+        ext: ".yaml",
+        lang: "yaml",
+        icon: <FileType className="w-4 h-4 text-emerald-400" />,
+      },
+      {
+        id: "xml",
+        label: "JSON to XML",
+        ext: ".xml",
+        lang: "xml",
+        icon: <FileCode className="w-4 h-4 text-amber-400" />,
+      },
+      {
+        id: "csv",
+        label: "JSON to CSV",
+        ext: ".csv",
+        lang: "plaintext",
+        icon: <FileSpreadsheet className="w-4 h-4 text-sky-400" />,
+      },
+    ];
 
   const currentOption =
     converterOptions.find((o) => o.id === activeConverter) || converterOptions[0];
@@ -104,11 +104,10 @@ export function JsonConverterView() {
               <button
                 key={opt.id}
                 onClick={() => setActiveConverter(opt.id)}
-                className={`flex items-center space-x-1.5 px-3 py-1 rounded-md font-medium transition-all ${
-                  activeConverter === opt.id
-                    ? "bg-slate-800 text-sky-400 border border-slate-700/60 shadow-xs"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
-                }`}
+                className={`flex items-center space-x-1.5 px-3 py-1 rounded-md font-medium transition-all ${activeConverter === opt.id
+                  ? "bg-slate-800 text-sky-400 border border-slate-700/60 shadow-xs"
+                  : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
+                  }`}
               >
                 {opt.icon}
                 <span>{opt.label}</span>
@@ -166,3 +165,4 @@ export function JsonConverterView() {
     </div>
   );
 }
+

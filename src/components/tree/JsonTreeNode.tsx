@@ -101,9 +101,8 @@ export function JsonTreeNode({
     <div className="font-mono text-xs select-none">
       <div
         onClick={() => isContainer && setIsExpanded(!isExpanded)}
-        className={`group flex items-center space-x-1.5 py-1 px-2 rounded hover:bg-slate-800/60 transition-colors cursor-pointer ${
-          matchesSearch ? "bg-amber-950/40 border border-amber-700/50" : ""
-        }`}
+        className={`group flex items-center space-x-1.5 py-1 px-2 rounded hover:bg-slate-800/60 transition-colors cursor-pointer ${matchesSearch ? "bg-amber-950/40 border border-amber-700/50" : ""
+          }`}
         style={{ paddingLeft: `${Math.max(8, depth * 18)}px` }}
       >
         {/* Expand / Collapse Icon */}
@@ -127,9 +126,8 @@ export function JsonTreeNode({
 
         {/* Key / Property Name */}
         <span
-          className={`font-semibold ${
-            typeof keyName === "number" ? "text-purple-300" : "text-sky-300"
-          }`}
+          className={`font-semibold ${typeof keyName === "number" ? "text-purple-300" : "text-sky-300"
+            }`}
         >
           {typeof keyName === "number" ? `[${keyName}]` : `"${keyName}"`}:
         </span>
@@ -141,15 +139,14 @@ export function JsonTreeNode({
           </span>
         ) : (
           <span
-            className={`truncate max-w-xs sm:max-w-md ${
-              typeName === "string"
+            className={`truncate max-w-xs sm:max-w-md ${typeName === "string"
                 ? "text-emerald-300"
                 : typeName === "number"
-                ? "text-amber-300"
-                : typeName === "boolean"
-                ? "text-rose-300"
-                : "text-slate-500 italic"
-            }`}
+                  ? "text-amber-300"
+                  : typeName === "boolean"
+                    ? "text-rose-300"
+                    : "text-slate-500 italic"
+              }`}
           >
             {typeName === "string" ? `"${value}"` : String(value)}
           </span>
@@ -157,9 +154,8 @@ export function JsonTreeNode({
 
         {/* Data Type Badge */}
         <span
-          className={`text-[9px] uppercase tracking-wider px-1.5 py-0.2 rounded border ${
-            typeBadgeColors[typeName] || "text-slate-400 border-slate-700"
-          }`}
+          className={`text-[9px] uppercase tracking-wider px-1.5 py-0.2 rounded border ${typeBadgeColors[typeName] || "text-slate-400 border-slate-700"
+            }`}
         >
           {typeName}
         </span>
@@ -203,29 +199,30 @@ export function JsonTreeNode({
         <div className="flex flex-col">
           {isArray
             ? value.map((item: any, index: number) => (
-                <JsonTreeNode
-                  key={index}
-                  keyName={index}
-                  value={item}
-                  path={[...path, index]}
-                  depth={depth + 1}
-                  defaultExpanded={defaultExpanded}
-                  searchQuery={searchQuery}
-                />
-              ))
+              <JsonTreeNode
+                key={index}
+                keyName={index}
+                value={item}
+                path={[...path, index]}
+                depth={depth + 1}
+                defaultExpanded={defaultExpanded}
+                searchQuery={searchQuery}
+              />
+            ))
             : Object.entries(value).map(([subKey, subVal]) => (
-                <JsonTreeNode
-                  key={subKey}
-                  keyName={subKey}
-                  value={subVal}
-                  path={[...path, subKey]}
-                  depth={depth + 1}
-                  defaultExpanded={defaultExpanded}
-                  searchQuery={searchQuery}
-                />
-              ))}
+              <JsonTreeNode
+                key={subKey}
+                keyName={subKey}
+                value={subVal}
+                path={[...path, subKey]}
+                depth={depth + 1}
+                defaultExpanded={defaultExpanded}
+                searchQuery={searchQuery}
+              />
+            ))}
         </div>
       )}
     </div>
   );
 }
+

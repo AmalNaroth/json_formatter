@@ -95,9 +95,8 @@ export function JsonEditor({
         isWholeLine: false,
         className: "unmatched-bracket-highlight",
         hoverMessage: {
-          value: `⚠️ **Unmatched Bracket**: ${token.char} has no corresponding ${
-            token.isOpen ? "closing" : "opening"
-          } bracket`,
+          value: `⚠️ **Unmatched Bracket**: ${token.char} has no corresponding ${token.isOpen ? "closing" : "opening"
+            } bracket`,
         },
         overviewRuler: {
           color: "#ef4444",
@@ -241,3 +240,4 @@ export function JsonEditor({
     </div>
   );
 }
+

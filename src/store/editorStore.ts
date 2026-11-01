@@ -43,6 +43,7 @@ const DEFAULT_SETTINGS: EditorSettings = {
   codeFolding: true,
   autoFormat: false,
   autoValidate: true,
+  autoSave: true,
   layout: "split-horizontal",
   bracketColorization: DEFAULT_BRACKET_CONFIG,
 };
@@ -74,6 +75,10 @@ interface EditorState {
   // Tree filter
   treeSearchQuery: string;
 
+  // Persistence status
+  hasUnsavedChanges: boolean;
+  lastSavedTime: string | null;
+
   // Notification / Toast
   toastMessage: string | null;
 
@@ -97,6 +102,7 @@ interface EditorState {
   clearAll: () => void;
   resetToSample: () => void;
   clearStoredData: () => void;
+  saveDocument: () => void;
 
   // Navigation
   setCursor: (line: number, column: number) => void;
@@ -132,6 +138,8 @@ export const useEditorStore = create<EditorState>()(
       enclosingScopeNesting: 0,
       highlightedLine: null,
       treeSearchQuery: "",
+      hasUnsavedChanges: false,
+      lastSavedTime: null,
       toastMessage: null,
 
       setInputJson: (text: string) => {
@@ -179,6 +187,7 @@ export const useEditorStore = create<EditorState>()(
           currentPathInfo: pathInfo,
           enclosingScopeNesting: scope ? scope.level : 0,
           converterOutput: convOut,
+          hasUnsavedChanges: !settings.autoSave,
         });
       },
 
@@ -313,9 +322,39 @@ export const useEditorStore = create<EditorState>()(
         set({
           inputJson: SAMPLE_JSON_DOCUMENTS[0].json,
           outputJson: SAMPLE_JSON_DOCUMENTS[0].json,
+          hasUnsavedChanges: false,
+          lastSavedTime: null,
           settings: DEFAULT_SETTINGS,
         });
         get().showToast("Cleared stored local data");
+      },
+
+      saveDocument: () => {
+        const { inputJson } = get();
+        try {
+          const rawStorage = localStorage.getItem("json-studio-storage");
+          let parsedStorage: any = {};
+          if (rawStorage) {
+            try {
+              parsedStorage = JSON.parse(rawStorage);
+            } catch {}
+          }
+          parsedStorage.state = {
+            ...parsedStorage.state,
+            inputJson,
+          };
+          localStorage.setItem("json-studio-storage", JSON.stringify(parsedStorage));
+
+          const timeStr = new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          });
+          set({ hasUnsavedChanges: false, lastSavedTime: timeStr });
+          get().showToast("Document saved locally (⌘S)");
+        } catch (err: any) {
+          get().showToast("Failed to save: " + (err.message || "Unknown error"));
+        }
       },
 
       setCursor: (lineNumber: number, column: number) => {
@@ -363,11 +402,26 @@ export const useEditorStore = create<EditorState>()(
     {
       name: "json-studio-storage",
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({
-        inputJson: state.inputJson,
-        settings: state.settings,
-        activeTab: state.activeTab,
-      }),
+      partialize: (state) => {
+        let storedInput = state.inputJson;
+        if (!state.settings.autoSave && state.hasUnsavedChanges && typeof window !== "undefined") {
+          try {
+            const raw = localStorage.getItem("json-studio-storage");
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed?.state?.inputJson !== undefined) {
+                storedInput = parsed.state.inputJson;
+              }
+            }
+          } catch {}
+        }
+        return {
+          inputJson: storedInput,
+          settings: state.settings,
+          activeTab: state.activeTab,
+        };
+      },
     }
   )
 );
+

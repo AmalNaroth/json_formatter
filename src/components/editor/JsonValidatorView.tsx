@@ -52,11 +52,10 @@ export function JsonValidatorView() {
       <div className="w-full md:w-96 flex flex-col h-full bg-slate-900/60 p-4 overflow-y-auto space-y-4 shrink-0 text-xs">
         {/* Status Header Card */}
         <div
-          className={`p-4 rounded-xl border flex items-start space-x-3 ${
-            isValid
+          className={`p-4 rounded-xl border flex items-start space-x-3 ${isValid
               ? "bg-emerald-950/20 border-emerald-800/50 text-emerald-300"
               : "bg-rose-950/30 border-rose-800/50 text-rose-300"
-          }`}
+            }`}
         >
           {isValid ? (
             <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0 mt-0.5" />
@@ -172,3 +171,4 @@ export function JsonValidatorView() {
     </div>
   );
 }
+

@@ -67,33 +67,30 @@ export function SettingsModal() {
         <div className="flex border-b border-slate-800 px-6 bg-slate-900/60">
           <button
             onClick={() => setActiveTab("brackets")}
-            className={`flex items-center space-x-2 py-3 px-3 text-xs font-medium border-b-2 transition-all ${
-              activeTab === "brackets"
+            className={`flex items-center space-x-2 py-3 px-3 text-xs font-medium border-b-2 transition-all ${activeTab === "brackets"
                 ? "border-sky-500 text-sky-400 bg-slate-800/40"
                 : "border-transparent text-slate-400 hover:text-slate-200"
-            }`}
+              }`}
           >
             <Palette className="w-4 h-4" />
             <span>Bracket Colorization (VS Code)</span>
           </button>
           <button
             onClick={() => setActiveTab("editor")}
-            className={`flex items-center space-x-2 py-3 px-3 text-xs font-medium border-b-2 transition-all ${
-              activeTab === "editor"
+            className={`flex items-center space-x-2 py-3 px-3 text-xs font-medium border-b-2 transition-all ${activeTab === "editor"
                 ? "border-sky-500 text-sky-400 bg-slate-800/40"
                 : "border-transparent text-slate-400 hover:text-slate-200"
-            }`}
+              }`}
           >
             <Code2 className="w-4 h-4" />
             <span>General Editor</span>
           </button>
           <button
             onClick={() => setActiveTab("privacy")}
-            className={`flex items-center space-x-2 py-3 px-3 text-xs font-medium border-b-2 transition-all ${
-              activeTab === "privacy"
+            className={`flex items-center space-x-2 py-3 px-3 text-xs font-medium border-b-2 transition-all ${activeTab === "privacy"
                 ? "border-sky-500 text-sky-400 bg-slate-800/40"
                 : "border-transparent text-slate-400 hover:text-slate-200"
-            }`}
+              }`}
           >
             <Database className="w-4 h-4" />
             <span>Persistence & Privacy</span>
@@ -160,11 +157,10 @@ export function SettingsModal() {
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={() => updateBracketConfig({ mode: "nesting" })}
-                    className={`p-3 rounded-lg border text-left transition-all ${
-                      bracketConfig.mode === "nesting"
+                    className={`p-3 rounded-lg border text-left transition-all ${bracketConfig.mode === "nesting"
                         ? "border-sky-500 bg-sky-950/20 text-sky-300"
                         : "border-slate-800 bg-slate-800/30 text-slate-400 hover:bg-slate-800/60"
-                    }`}
+                      }`}
                   >
                     <span className="font-medium block text-slate-200">
                       By Nesting Level (Standard)
@@ -176,11 +172,10 @@ export function SettingsModal() {
 
                   <button
                     onClick={() => updateBracketConfig({ mode: "bracketType" })}
-                    className={`p-3 rounded-lg border text-left transition-all ${
-                      bracketConfig.mode === "bracketType"
+                    className={`p-3 rounded-lg border text-left transition-all ${bracketConfig.mode === "bracketType"
                         ? "border-sky-500 bg-sky-950/20 text-sky-300"
                         : "border-slate-800 bg-slate-800/30 text-slate-400 hover:bg-slate-800/60"
-                    }`}
+                      }`}
                   >
                     <span className="font-medium block text-slate-200">
                       Independent Pool by Bracket Type
@@ -266,11 +261,10 @@ export function SettingsModal() {
                           customColors: pal.colors,
                         })
                       }
-                      className={`flex items-center justify-between p-2.5 rounded-lg border transition-all ${
-                        bracketConfig.paletteId === pal.id
+                      className={`flex items-center justify-between p-2.5 rounded-lg border transition-all ${bracketConfig.paletteId === pal.id
                           ? "border-sky-500 bg-slate-800 text-sky-300"
                           : "border-slate-800 bg-slate-800/40 text-slate-300 hover:bg-slate-800/70"
-                      }`}
+                        }`}
                     >
                       <span className="font-medium">{pal.name}</span>
                       <div className="flex items-center space-x-1">
@@ -454,6 +448,21 @@ export function SettingsModal() {
                     className="w-4 h-4 rounded text-sky-500 bg-slate-900 border-slate-700"
                   />
                 </label>
+
+                <label className="flex items-center justify-between p-3 rounded-lg bg-slate-800/40 border border-slate-800 cursor-pointer">
+                  <div>
+                    <span className="font-medium text-slate-200 block">Auto-Save Working Document</span>
+                    <span className="text-[11px] text-slate-400">
+                      Automatically persist edits to local storage as you type
+                    </span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.autoSave}
+                    onChange={(e) => updateSettings({ autoSave: e.target.checked })}
+                    className="w-4 h-4 rounded text-sky-500 bg-slate-900 border-slate-700"
+                  />
+                </label>
               </div>
             </div>
           )}
@@ -469,6 +478,25 @@ export function SettingsModal() {
                 <p className="text-[11px] leading-relaxed text-slate-400">
                   All JSON parsing, validation, formatting, bracket colorization, and conversions occur entirely in your browser using client-side JavaScript. No document content is ever sent over the network or stored on external servers.
                 </p>
+              </div>
+
+              <div className="p-4 rounded-lg bg-slate-950 border border-slate-800 space-y-3">
+                <label className="flex items-center justify-between cursor-pointer">
+                  <div>
+                    <span className="font-medium text-slate-200 block">
+                      Auto-Save Working Document
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      When enabled, your JSON edits are automatically saved to local storage so you never lose work on refresh.
+                    </span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.autoSave}
+                    onChange={(e) => updateSettings({ autoSave: e.target.checked })}
+                    className="w-4 h-4 rounded text-sky-500 bg-slate-900 border-slate-700 ml-4 shrink-0"
+                  />
+                </label>
               </div>
 
               <div className="p-4 rounded-lg bg-slate-950 border border-slate-800 space-y-3">
@@ -508,3 +536,4 @@ export function SettingsModal() {
     </div>
   );
 }
+

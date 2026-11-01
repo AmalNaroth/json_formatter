@@ -14,7 +14,19 @@ import { JsonStatisticsView } from "@/components/converters/JsonStatisticsView";
 import { Toast } from "@/components/ui/Toast";
 
 export default function Home() {
-  const { activeTab, settings } = useEditorStore();
+  const { activeTab, settings, saveDocument } = useEditorStore();
+
+  // Keyboard shortcut for Cmd+S / Ctrl+S to save document locally
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        saveDocument();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [saveDocument]);
 
   // Sync theme with document element
   useEffect(() => {

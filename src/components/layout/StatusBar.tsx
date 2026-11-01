@@ -13,6 +13,7 @@ import {
   Layers,
   FileText,
   AlignLeft,
+  Save,
 } from "lucide-react";
 
 export function StatusBar() {
@@ -24,6 +25,8 @@ export function StatusBar() {
     validationError,
     statistics,
     settings,
+    hasUnsavedChanges,
+    saveDocument,
     jumpToPosition,
     showToast,
   } = useEditorStore();
@@ -103,6 +106,36 @@ export function StatusBar() {
 
       {/* Right side: Cursor, Indent, Size & Validation Status */}
       <div className="flex items-center space-x-3 sm:space-x-4 shrink-0">
+        {/* Auto-Save Status */}
+        {settings.autoSave ? (
+          <div
+            className="hidden lg:flex items-center space-x-1 text-slate-400"
+            title="Auto-Save is active: your edits are automatically saved to local storage."
+          >
+            <Save className="w-3 h-3 text-emerald-400" />
+            <span className="text-[10px]">Auto-Save: ON</span>
+          </div>
+        ) : (
+          <button
+            onClick={saveDocument}
+            className={`flex items-center space-x-1 px-1.5 py-0.5 rounded cursor-pointer transition-colors ${
+              hasUnsavedChanges
+                ? "text-amber-300 bg-amber-950/60 border border-amber-800/60 hover:bg-amber-900/60"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+            title="Auto-Save is OFF. Click or press ⌘S to save document."
+          >
+            <Save
+              className={`w-3 h-3 ${
+                hasUnsavedChanges ? "text-amber-400 animate-pulse" : "text-slate-400"
+              }`}
+            />
+            <span className="text-[10px]">
+              {hasUnsavedChanges ? "Unsaved (⌘S)" : "Saved"}
+            </span>
+          </button>
+        )}
+
         {/* Validation Status */}
         {isValid ? (
           <div className="flex items-center space-x-1 text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2 py-0.5 rounded">
@@ -149,3 +182,4 @@ export function StatusBar() {
     </footer>
   );
 }
+

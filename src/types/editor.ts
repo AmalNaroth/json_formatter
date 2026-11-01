@@ -1,16 +1,16 @@
 export type ThemeMode = 'dark' | 'light';
 
-export type EditorLayoutMode = 
-  | 'split-horizontal' 
-  | 'split-vertical' 
-  | 'single-input' 
+export type EditorLayoutMode =
+  | 'split-horizontal'
+  | 'split-vertical'
+  | 'single-input'
   | 'single-output';
 
-export type MainViewTab = 
-  | 'formatter' 
-  | 'validator' 
-  | 'viewer' 
-  | 'converters' 
+export type MainViewTab =
+  | 'formatter'
+  | 'validator'
+  | 'viewer'
+  | 'converters'
   | 'statistics';
 
 export type IndentOption = '2-spaces' | '3-spaces' | '4-spaces' | 'tabs' | 'compact';
@@ -48,6 +48,7 @@ export interface EditorSettings {
   codeFolding: boolean;
   autoFormat: boolean;
   autoValidate: boolean;
+  autoSave: boolean;
   layout: EditorLayoutMode;
   bracketColorization: BracketColorizationConfig;
 }
@@ -56,3 +57,4 @@ export interface CursorPosition {
   lineNumber: number;
   column: number;
 }
+

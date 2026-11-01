@@ -181,3 +181,4 @@ export const SAMPLE_JSON_DOCUMENTS: JsonSample[] = [
     json: `{\n  "service": "analytics",\n  "enabled": true,\n  "endpoints": [\n    {\n      "id": "event_stream",\n      port: 8081,\n      "bufferSize": 1024,\n    }\n  ]\n}`,
   },
 ];
+

@@ -14,6 +14,7 @@ import {
   RotateCcw,
   AlignLeft,
   ChevronDown,
+  Save,
 } from "lucide-react";
 
 interface EditorToolbarProps {
@@ -29,6 +30,8 @@ export function EditorToolbar({ onUndo, onRedo }: EditorToolbarProps) {
     repairInput,
     clearAll,
     resetToSample,
+    saveDocument,
+    hasUnsavedChanges,
     setInputJson,
     settings,
     updateSettings,
@@ -177,12 +180,11 @@ export function EditorToolbar({ onUndo, onRedo }: EditorToolbarProps) {
                       // Auto-format with new indentation
                       setTimeout(formatInput, 50);
                     }}
-                    className={`w-full text-left px-3 py-1.5 hover:bg-slate-800 flex items-center justify-between ${
-                      settings.indentType === opt.type &&
+                    className={`w-full text-left px-3 py-1.5 hover:bg-slate-800 flex items-center justify-between ${settings.indentType === opt.type &&
                       (opt.type === "tabs" || settings.indentSpaces === opt.spaces)
-                        ? "text-sky-400 font-medium"
-                        : "text-slate-300"
-                    }`}
+                      ? "text-sky-400 font-medium"
+                      : "text-slate-300"
+                      }`}
                   >
                     <span>{opt.label}</span>
                     {settings.indentType === opt.type &&
@@ -200,6 +202,32 @@ export function EditorToolbar({ onUndo, onRedo }: EditorToolbarProps) {
 
       {/* Secondary Actions (Right) */}
       <div className="flex items-center space-x-1 sm:space-x-1.5 shrink-0">
+        {/* Save button */}
+        <button
+          onClick={saveDocument}
+          className={`flex items-center space-x-1 px-2 py-1 rounded transition-colors ${
+            !settings.autoSave && hasUnsavedChanges
+              ? "bg-amber-950/70 hover:bg-amber-900/80 text-amber-300 border border-amber-800/80"
+              : "bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
+          }`}
+          title={
+            settings.autoSave
+              ? "Auto-Save is ON (Edits persist automatically. Click to save now / ⌘S)"
+              : "Save document locally (⌘S / Ctrl+S)"
+          }
+        >
+          <Save
+            className={`w-3.5 h-3.5 ${
+              !settings.autoSave && hasUnsavedChanges
+                ? "text-amber-400"
+                : "text-slate-400"
+            }`}
+          />
+          <span className="hidden sm:inline">
+            {!settings.autoSave && hasUnsavedChanges ? "Save*" : "Save"}
+          </span>
+        </button>
+
         {/* Copy */}
         <button
           onClick={handleCopy}
@@ -287,3 +315,4 @@ export function EditorToolbar({ onUndo, onRedo }: EditorToolbarProps) {
     </div>
   );
 }
+

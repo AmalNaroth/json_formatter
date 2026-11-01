@@ -41,3 +41,4 @@ export interface JsonTreeNodeData {
   endLine?: number;
   endColumn?: number;
 }
+
