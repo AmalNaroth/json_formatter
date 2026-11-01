@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { useEditorStore } from "@/store/editorStore";
 import { MainViewTab } from "@/types/editor";
-import { SAMPLE_JSON_DOCUMENTS } from "@/lib/json/samples";
 import {
   Code2,
   CheckCircle2,
@@ -18,7 +17,6 @@ import {
   Rows,
   Square,
   ChevronDown,
-  Sparkles,
 } from "lucide-react";
 
 export function Navbar() {
@@ -29,11 +27,9 @@ export function Navbar() {
     setTheme,
     setLayout,
     setIsSettingsOpen,
-    loadSampleById,
     isValid,
   } = useEditorStore();
 
-  const [sampleMenuOpen, setSampleMenuOpen] = useState(false);
   const [layoutMenuOpen, setLayoutMenuOpen] = useState(false);
 
   const navItems: { id: MainViewTab; label: string; icon: React.ReactNode }[] = [
@@ -101,48 +97,6 @@ export function Navbar() {
 
       {/* Right Tools & Options */}
       <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
-        {/* Sample Dropdown */}
-        <div className="relative">
-          <button
-            onClick={() => setSampleMenuOpen(!sampleMenuOpen)}
-            className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
-            title="Load Sample JSON"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span className="hidden sm:inline">Samples</span>
-            <ChevronDown className="w-3 h-3 text-slate-400" />
-          </button>
-
-          {sampleMenuOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-40"
-                onClick={() => setSampleMenuOpen(false)}
-              />
-              <div className="absolute right-0 mt-1.5 w-64 bg-slate-900 border border-slate-800 rounded-lg shadow-xl shadow-black/50 z-50 py-1 divide-y divide-slate-800 text-xs">
-                <div className="px-3 py-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                  Preset JSON Samples
-                </div>
-                {SAMPLE_JSON_DOCUMENTS.map((sample) => (
-                  <button
-                    key={sample.id}
-                    onClick={() => {
-                      loadSampleById(sample.id);
-                      setSampleMenuOpen(false);
-                    }}
-                    className="w-full text-left px-3 py-2 hover:bg-slate-800 transition-colors flex flex-col"
-                  >
-                    <span className="font-medium text-slate-200">{sample.name}</span>
-                    <span className="text-[11px] text-slate-400 line-clamp-1">
-                      {sample.description}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-
         {/* Layout Switcher (when in formatter mode) */}
         {activeTab === "formatter" && (
           <div className="relative hidden md:block">

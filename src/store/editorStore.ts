@@ -14,7 +14,6 @@ import { formatJson, minifyJson, attemptRepairJson } from "@/lib/json/formatter"
 import { computeJsonStatistics } from "@/lib/json/statistics";
 import { getJsonPathAtOffset, offsetFromLineAndCol, JsonPathInfo } from "@/lib/json/jsonPath";
 import { jsonToXml, jsonToCsv, jsonToYaml, SupportedConverter } from "@/lib/json/converters";
-import { SAMPLE_JSON_DOCUMENTS } from "@/lib/json/samples";
 
 const DEFAULT_BRACKET_CONFIG: BracketColorizationConfig = {
   enabled: true,
@@ -99,9 +98,7 @@ interface EditorState {
   formatInput: () => void;
   minifyInput: () => void;
   repairInput: () => void;
-  loadSampleById: (sampleId: string) => void;
   clearAll: () => void;
-  resetToSample: () => void;
   clearStoredData: () => void;
   saveDocument: () => void;
 
@@ -116,8 +113,8 @@ interface EditorState {
 export const useEditorStore = create<EditorState>()(
   persist(
     (set, get) => ({
-      inputJson: SAMPLE_JSON_DOCUMENTS[0].json,
-      outputJson: SAMPLE_JSON_DOCUMENTS[0].json,
+      inputJson: "",
+      outputJson: "",
       converterOutput: "",
       activeConverter: "yaml",
       activeTab: "formatter",
@@ -127,7 +124,7 @@ export const useEditorStore = create<EditorState>()(
       validationError: null,
       validationHint: null,
       isValid: true,
-      statistics: computeJsonStatistics(SAMPLE_JSON_DOCUMENTS[0].json),
+      statistics: null,
 
       cursor: { lineNumber: 1, column: 1 },
       currentPathInfo: {
@@ -291,15 +288,6 @@ export const useEditorStore = create<EditorState>()(
         }
       },
 
-      loadSampleById: (sampleId: string) => {
-        const sample = SAMPLE_JSON_DOCUMENTS.find((s) => s.id === sampleId);
-        if (sample) {
-          get().setInputJson(sample.json);
-          set({ outputJson: sample.json });
-          get().showToast(`Loaded "${sample.name}" sample`);
-        }
-      },
-
       clearAll: () => {
         set({
           inputJson: "",
@@ -309,22 +297,21 @@ export const useEditorStore = create<EditorState>()(
           validationError: null,
           validationHint: null,
           statistics: null,
+          hasUnsavedChanges: false,
         });
         get().showToast("Cleared editor");
-      },
-
-      resetToSample: () => {
-        const defaultSample = SAMPLE_JSON_DOCUMENTS[0].json;
-        get().setInputJson(defaultSample);
-        set({ outputJson: defaultSample });
-        get().showToast("Reset to default sample");
       },
 
       clearStoredData: () => {
         localStorage.removeItem("json-studio-storage");
         set({
-          inputJson: SAMPLE_JSON_DOCUMENTS[0].json,
-          outputJson: SAMPLE_JSON_DOCUMENTS[0].json,
+          inputJson: "",
+          outputJson: "",
+          converterOutput: "",
+          isValid: true,
+          validationError: null,
+          validationHint: null,
+          statistics: null,
           hasUnsavedChanges: false,
           lastSavedTime: null,
           settings: DEFAULT_SETTINGS,

@@ -11,7 +11,6 @@ import {
   Upload,
   Trash2,
   Wrench,
-  RotateCcw,
   AlignLeft,
   ChevronDown,
   Save,
@@ -29,7 +28,6 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
     minifyInput,
     repairInput,
     clearAll,
-    resetToSample,
     saveDocument,
     hasUnsavedChanges,
     setInputJson,
@@ -301,15 +299,6 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
           title="Clear editor"
         >
           <Trash2 className="w-4 h-4" />
-        </button>
-
-        {/* Reset to sample */}
-        <button
-          onClick={resetToSample}
-          className="p-1 rounded text-slate-400 hover:text-sky-400 hover:bg-slate-800 transition-colors"
-          title="Reset to default sample"
-        >
-          <RotateCcw className="w-4 h-4" />
         </button>
       </div>
     </div>
