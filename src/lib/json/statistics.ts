@@ -19,7 +19,7 @@ export function computeJsonStatistics(rawJson: string): JsonStatistics | null {
     let valuesCount = 0;
     let maxDepth = 0;
 
-    function traverse(node: any, currentDepth: number) {
+    function traverse(node: unknown, currentDepth: number) {
       if (currentDepth > maxDepth) {
         maxDepth = currentDepth;
       }
@@ -31,10 +31,11 @@ export function computeJsonStatistics(rawJson: string): JsonStatistics | null {
         }
       } else if (node !== null && typeof node === "object") {
         objectsCount++;
-        const keys = Object.keys(node);
+        const record = node as Record<string, unknown>;
+        const keys = Object.keys(record);
         keysCount += keys.length;
         for (const key of keys) {
-          traverse(node[key], currentDepth + 1);
+          traverse(record[key], currentDepth + 1);
         }
       } else {
         // Primitive value

@@ -70,6 +70,7 @@ interface EditorState {
   cursor: CursorPosition;
   currentPathInfo: JsonPathInfo;
   enclosingScopeNesting: number;
+  enclosingScopeChar: string | null;
   highlightedLine: number | null; // For jump-to-line requests
 
   // Tree filter
@@ -136,6 +137,7 @@ export const useEditorStore = create<EditorState>()(
         segments: [{ key: "root", formatted: "root", isIndex: false }],
       },
       enclosingScopeNesting: 0,
+      enclosingScopeChar: null,
       highlightedLine: null,
       treeSearchQuery: "",
       hasUnsavedChanges: false,
@@ -186,6 +188,7 @@ export const useEditorStore = create<EditorState>()(
           statistics: stats,
           currentPathInfo: pathInfo,
           enclosingScopeNesting: scope ? scope.level : 0,
+          enclosingScopeChar: scope ? scope.open.char : null,
           converterOutput: convOut,
           hasUnsavedChanges: !settings.autoSave,
         });
@@ -259,8 +262,8 @@ export const useEditorStore = create<EditorState>()(
           get().setInputJson(formatted);
           set({ outputJson: formatted });
           get().showToast("Formatted JSON successfully");
-        } catch (err: any) {
-          get().showToast(`Formatting failed: ${err.message}`);
+        } catch (err: unknown) {
+          get().showToast(`Formatting failed: ${err instanceof Error ? err.message : String(err)}`);
         }
       },
 
@@ -271,8 +274,8 @@ export const useEditorStore = create<EditorState>()(
           get().setInputJson(minified);
           set({ outputJson: minified });
           get().showToast("Minified JSON successfully");
-        } catch (err: any) {
-          get().showToast(`Minification failed: ${err.message}`);
+        } catch (err: unknown) {
+          get().showToast(`Minification failed: ${err instanceof Error ? err.message : String(err)}`);
         }
       },
 
@@ -283,8 +286,8 @@ export const useEditorStore = create<EditorState>()(
           get().setInputJson(repaired);
           set({ outputJson: repaired });
           get().showToast("Repaired JSON syntax issues!");
-        } catch (err: any) {
-          get().showToast(`Repair unsuccessful: ${err.message}`);
+        } catch (err: unknown) {
+          get().showToast(`Repair unsuccessful: ${err instanceof Error ? err.message : String(err)}`);
         }
       },
 
@@ -333,7 +336,7 @@ export const useEditorStore = create<EditorState>()(
         const { inputJson } = get();
         try {
           const rawStorage = localStorage.getItem("json-studio-storage");
-          let parsedStorage: any = {};
+          let parsedStorage: { state?: Record<string, unknown> } = {};
           if (rawStorage) {
             try {
               parsedStorage = JSON.parse(rawStorage);
@@ -352,8 +355,10 @@ export const useEditorStore = create<EditorState>()(
           });
           set({ hasUnsavedChanges: false, lastSavedTime: timeStr });
           get().showToast("Document saved locally (⌘S)");
-        } catch (err: any) {
-          get().showToast("Failed to save: " + (err.message || "Unknown error"));
+        } catch (err: unknown) {
+          get().showToast(
+            "Failed to save: " + (err instanceof Error ? err.message : "Unknown error")
+          );
         }
       },
 
@@ -372,11 +377,13 @@ export const useEditorStore = create<EditorState>()(
           cursor: { lineNumber, column },
           currentPathInfo: pathInfo,
           enclosingScopeNesting: scope ? scope.level : 0,
+          enclosingScopeChar: scope ? scope.open.char : null,
         });
       },
 
       jumpToPosition: (line: number, column: number) => {
         set({
+          activeTab: "formatter",
           highlightedLine: line,
           cursor: { lineNumber: line, column },
         });

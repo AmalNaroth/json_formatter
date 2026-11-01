@@ -45,15 +45,16 @@ export function minifyJson(jsonString: string): string {
 /**
  * Recursively sort keys of an object alphabetically
  */
-export function sortObjectKeys(obj: any): any {
+export function sortObjectKeys(obj: unknown): unknown {
   if (Array.isArray(obj)) {
     return obj.map(sortObjectKeys);
   }
   if (obj !== null && typeof obj === "object") {
-    return Object.keys(obj)
+    const record = obj as Record<string, unknown>;
+    return Object.keys(record)
       .sort((a, b) => a.localeCompare(b))
-      .reduce((acc: any, key) => {
-        acc[key] = sortObjectKeys(obj[key]);
+      .reduce<Record<string, unknown>>((acc, key) => {
+        acc[key] = sortObjectKeys(record[key]);
         return acc;
       }, {});
   }

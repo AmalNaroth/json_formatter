@@ -33,7 +33,7 @@ export interface JsonTreeNodeData {
   key: string | number;
   path: (string | number)[];
   pathString: string;
-  value: any;
+  value: unknown;
   type: JsonValueType;
   childrenCount?: number;
   startLine?: number;

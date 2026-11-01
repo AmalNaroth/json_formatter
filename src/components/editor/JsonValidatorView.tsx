@@ -9,9 +9,6 @@ import {
   ArrowRight,
   Wrench,
   Check,
-  FileCheck2,
-  Code,
-  Sparkles,
 } from "lucide-react";
 
 export function JsonValidatorView() {

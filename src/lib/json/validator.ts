@@ -1,5 +1,5 @@
 import type { JsonValidationError } from "@/types/json";
-import { parseTree, printParseErrorCode } from "jsonc-parser";
+import { parseTree, printParseErrorCode, type ParseError } from "jsonc-parser";
 
 export interface ValidationResult {
   isValid: boolean;
@@ -25,8 +25,9 @@ export function validateJson(rawText: string): ValidationResult {
       isValid: true,
       error: null,
     };
-  } catch (nativeErr: any) {
-    const error = extractErrorDetails(rawText, nativeErr.message || "Invalid JSON syntax");
+  } catch (nativeErr: unknown) {
+    const errorMsg = nativeErr instanceof Error ? nativeErr.message : "Invalid JSON syntax";
+    const error = extractErrorDetails(rawText, errorMsg);
     const hint = detectCommonJsonIssues(rawText, error);
 
     return {
@@ -59,7 +60,7 @@ function extractErrorDetails(text: string, message: string): JsonValidationError
     column = pos.column;
   } else {
     // Fallback: use jsonc-parser error reporting
-    const errors: any[] = [];
+    const errors: ParseError[] = [];
     parseTree(text, errors);
     if (errors.length > 0) {
       offset = errors[0].offset;

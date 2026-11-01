@@ -1,5 +1,5 @@
 import type { Monaco } from "@monaco-editor/react";
-import { BracketColorizationConfig, ThemeMode } from "@/types/editor";
+import { BracketColorizationConfig } from "@/types/editor";
 import { PREDEFINED_PALETTES } from "../json/bracketMatcher";
 
 export const DARK_THEME_ID = "json-studio-dark";

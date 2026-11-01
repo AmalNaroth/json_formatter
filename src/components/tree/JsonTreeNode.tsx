@@ -14,7 +14,7 @@ import {
 
 interface JsonTreeNodeProps {
   keyName: string | number;
-  value: any;
+  value: unknown;
   path: (string | number)[];
   depth?: number;
   defaultExpanded?: boolean;
@@ -198,7 +198,7 @@ export function JsonTreeNode({
       {isContainer && isExpanded && (
         <div className="flex flex-col">
           {isArray
-            ? value.map((item: any, index: number) => (
+            ? (value as unknown[]).map((item: unknown, index: number) => (
               <JsonTreeNode
                 key={index}
                 keyName={index}
@@ -209,7 +209,7 @@ export function JsonTreeNode({
                 searchQuery={searchQuery}
               />
             ))
-            : Object.entries(value).map(([subKey, subVal]) => (
+            : Object.entries(value as Record<string, unknown>).map(([subKey, subVal]) => (
               <JsonTreeNode
                 key={subKey}
                 keyName={subKey}

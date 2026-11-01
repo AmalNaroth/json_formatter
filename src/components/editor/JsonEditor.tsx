@@ -18,6 +18,8 @@ interface JsonEditorProps {
   badge?: React.ReactNode;
 }
 
+type MonacoEditorInstance = Parameters<OnMount>[0];
+
 export function JsonEditor({
   value,
   onChange,
@@ -25,15 +27,17 @@ export function JsonEditor({
   title,
   badge,
 }: JsonEditorProps) {
-  const editorRef = useRef<any>(null);
+  const editorRef = useRef<MonacoEditorInstance | null>(null);
   const monacoRef = useRef<Monaco | null>(null);
   const decorationsRef = useRef<string[]>([]);
 
   const {
     settings,
     validationError,
+    cursor,
     setCursor,
     highlightedLine,
+    saveDocument,
     showToast,
   } = useEditorStore();
 
@@ -48,14 +52,17 @@ export function JsonEditor({
     }
   }, [settings.theme, settings.bracketColorization]);
 
-  // Jump to highlighted line if requested
+  // Jump to highlighted line and column if requested
   useEffect(() => {
     if (highlightedLine && editorRef.current) {
       editorRef.current.revealLineInCenter(highlightedLine);
-      editorRef.current.setPosition({ lineNumber: highlightedLine, column: 1 });
+      editorRef.current.setPosition({
+        lineNumber: highlightedLine,
+        column: cursor.column || 1,
+      });
       editorRef.current.focus();
     }
-  }, [highlightedLine]);
+  }, [highlightedLine, cursor.column]);
 
   // Update error markers in Monaco editor
   useEffect(() => {
@@ -119,10 +126,17 @@ export function JsonEditor({
     const themeId = settings.theme === "dark" ? DARK_THEME_ID : LIGHT_THEME_ID;
     monaco.editor.setTheme(themeId);
 
-    // Track cursor movement for path breadcrumbs & nesting indicator
-    editor.onDidChangeCursorPosition((e) => {
-      setCursor(e.position.lineNumber, e.position.column);
+    // Bind Ctrl+S / Cmd+S within Monaco editor focus context
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
+      saveDocument();
     });
+
+    // Track cursor movement only for editable editor instance
+    if (!readOnly) {
+      editor.onDidChangeCursorPosition((e) => {
+        setCursor(e.position.lineNumber, e.position.column);
+      });
+    }
   };
 
   // Drag and drop file loading directly on editor area

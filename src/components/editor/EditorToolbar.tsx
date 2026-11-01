@@ -22,7 +22,7 @@ interface EditorToolbarProps {
   onRedo?: () => void;
 }
 
-export function EditorToolbar({ onUndo, onRedo }: EditorToolbarProps) {
+export function EditorToolbar({}: EditorToolbarProps = {}) {
   const {
     inputJson,
     formatInput,

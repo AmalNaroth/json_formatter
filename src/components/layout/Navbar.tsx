@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useEditorStore } from "@/store/editorStore";
-import { MainViewTab, EditorLayoutMode } from "@/types/editor";
+import { MainViewTab } from "@/types/editor";
 import { SAMPLE_JSON_DOCUMENTS } from "@/lib/json/samples";
 import {
   Code2,
@@ -17,7 +17,6 @@ import {
   Columns,
   Rows,
   Square,
-  FileCode,
   ChevronDown,
   Sparkles,
 } from "lucide-react";
@@ -32,7 +31,6 @@ export function Navbar() {
     setIsSettingsOpen,
     loadSampleById,
     isValid,
-    validationError,
   } = useEditorStore();
 
   const [sampleMenuOpen, setSampleMenuOpen] = useState(false);

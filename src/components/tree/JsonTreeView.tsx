@@ -9,7 +9,6 @@ import {
   Maximize2,
   Minimize2,
   AlertCircle,
-  ListTree,
 } from "lucide-react";
 
 export function JsonTreeView() {

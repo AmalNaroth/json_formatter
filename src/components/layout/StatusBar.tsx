@@ -9,9 +9,6 @@ import {
   AlertCircle,
   Copy,
   Check,
-  Code,
-  Layers,
-  FileText,
   AlignLeft,
   Save,
 } from "lucide-react";
@@ -21,6 +18,7 @@ export function StatusBar() {
     cursor,
     currentPathInfo,
     enclosingScopeNesting,
+    enclosingScopeChar,
     isValid,
     validationError,
     statistics,
@@ -79,7 +77,11 @@ export function StatusBar() {
               Level {enclosingScopeNesting}
             </span>
             <span className="text-slate-500 font-sans text-[10px]">
-              {enclosingScopeNesting % 2 === 1 ? "{ }" : "[ ]"}
+              {enclosingScopeChar === "{"
+                ? "{ }"
+                : enclosingScopeChar === "["
+                ? "[ ]"
+                : "( )"}
             </span>
           </div>
         )}

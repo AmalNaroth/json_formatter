@@ -2,12 +2,11 @@ import assert from "node:assert";
 import {
   scanAndMatchBrackets,
   findBracketAtPosition,
-  findEnclosingScope,
   PREDEFINED_PALETTES,
 } from "../lib/json/bracketMatcher";
 import { validateJson } from "../lib/json/validator";
 import { formatJson, minifyJson, attemptRepairJson } from "../lib/json/formatter";
-import { getJsonPathAtOffset, offsetFromLineAndCol, findPositionForPath } from "../lib/json/jsonPath";
+import { getJsonPathAtOffset } from "../lib/json/jsonPath";
 import { computeJsonStatistics } from "../lib/json/statistics";
 import { jsonToXml, jsonToCsv, jsonToYaml } from "../lib/json/converters";
 
@@ -24,7 +23,7 @@ function test(name: string, fn: () => void) {
     fn();
     console.log(`✓ Test ${totalCount}: ${name}`);
     passedCount++;
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error(`✗ Test ${totalCount} FAILED: ${name}`);
     console.error(err);
     process.exitCode = 1;

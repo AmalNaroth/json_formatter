@@ -9,10 +9,8 @@ import {
   Sliders,
   Database,
   RotateCcw,
-  Check,
   Code2,
   Trash2,
-  HelpCircle,
 } from "lucide-react";
 
 export function SettingsModal() {
@@ -24,7 +22,6 @@ export function SettingsModal() {
     updateBracketConfig,
     resetBracketConfig,
     clearStoredData,
-    showToast,
   } = useEditorStore();
 
   const [activeTab, setActiveTab] = useState<"brackets" | "editor" | "privacy">("brackets");

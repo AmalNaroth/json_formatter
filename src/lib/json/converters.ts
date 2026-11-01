@@ -30,11 +30,11 @@ export function jsonToXml(jsonString: string, rootElement = "root"): ConversionR
       success: true,
       content: xml,
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     return {
       success: false,
       content: "",
-      error: err.message || "Failed to convert JSON to XML",
+      error: err instanceof Error ? err.message : "Failed to convert JSON to XML",
     };
   }
 }
@@ -52,11 +52,11 @@ export function jsonToYaml(jsonString: string): ConversionResult {
       success: true,
       content: doc.toString(),
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     return {
       success: false,
       content: "",
-      error: err.message || "Failed to convert JSON to YAML",
+      error: err instanceof Error ? err.message : "Failed to convert JSON to YAML",
     };
   }
 }
@@ -67,7 +67,7 @@ export function jsonToYaml(jsonString: string): ConversionResult {
 export function jsonToCsv(jsonString: string): ConversionResult {
   try {
     const parsed = JSON.parse(jsonString);
-    let rows: any[] = [];
+    let rows: unknown[] = [];
 
     if (Array.isArray(parsed)) {
       rows = parsed;
@@ -118,21 +118,21 @@ export function jsonToCsv(jsonString: string): ConversionResult {
       success: true,
       content: csvLines.join("\n"),
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     return {
       success: false,
       content: "",
-      error: err.message || "Failed to convert JSON to CSV",
+      error: err instanceof Error ? err.message : "Failed to convert JSON to CSV",
     };
   }
 }
 
-function flattenObject(obj: any, prefix = ""): Record<string, any> {
+function flattenObject(obj: unknown, prefix = ""): Record<string, unknown> {
   if (obj === null || typeof obj !== "object") {
     return { [prefix]: obj };
   }
 
-  const flattened: Record<string, any> = {};
+  const flattened: Record<string, unknown> = {};
 
   for (const [key, value] of Object.entries(obj)) {
     const newKey = prefix ? `${prefix}.${key}` : key;
@@ -148,7 +148,7 @@ function flattenObject(obj: any, prefix = ""): Record<string, any> {
   return flattened;
 }
 
-function escapeCsvValue(val: any): string {
+function escapeCsvValue(val: unknown): string {
   if (val === null || val === undefined) return "";
   const str = String(val);
   if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
