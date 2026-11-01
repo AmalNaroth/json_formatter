@@ -1,0 +1,137 @@
+import type { JsonValidationError } from "@/types/json";
+import { parseTree, printParseErrorCode } from "jsonc-parser";
+
+export interface ValidationResult {
+  isValid: boolean;
+  error: JsonValidationError | null;
+  hint?: string;
+}
+
+/**
+ * Validates JSON and calculates line, column, offset, and contextual snippet
+ */
+export function validateJson(rawText: string): ValidationResult {
+  const trimmed = rawText.trim();
+  if (!trimmed) {
+    return {
+      isValid: true,
+      error: null,
+    };
+  }
+
+  try {
+    JSON.parse(rawText);
+    return {
+      isValid: true,
+      error: null,
+    };
+  } catch (nativeErr: any) {
+    const error = extractErrorDetails(rawText, nativeErr.message || "Invalid JSON syntax");
+    const hint = detectCommonJsonIssues(rawText, error);
+
+    return {
+      isValid: false,
+      error,
+      hint,
+    };
+  }
+}
+
+function extractErrorDetails(text: string, message: string): JsonValidationError {
+  let line = 1;
+  let column = 1;
+  let offset = 0;
+
+  // Try extracting line/column or position from native error message
+  // E.g.: "at line 3 column 5" or "position 124"
+  const lineColMatch = message.match(/line (\d+) column (\d+)/i);
+  const posMatch = message.match(/position (\d+)/i);
+
+  if (lineColMatch) {
+    line = parseInt(lineColMatch[1], 10);
+    column = parseInt(lineColMatch[2], 10);
+    // calculate offset
+    offset = getOffsetFromLineCol(text, line, column);
+  } else if (posMatch) {
+    offset = parseInt(posMatch[1], 10);
+    const pos = getLineColFromOffset(text, offset);
+    line = pos.line;
+    column = pos.column;
+  } else {
+    // Fallback: use jsonc-parser error reporting
+    const errors: any[] = [];
+    parseTree(text, errors);
+    if (errors.length > 0) {
+      offset = errors[0].offset;
+      const pos = getLineColFromOffset(text, offset);
+      line = pos.line;
+      column = pos.column;
+      message = printParseErrorCode(errors[0].error);
+    }
+  }
+
+  // Get code snippet around error
+  const lines = text.split("\n");
+  const errorLine = lines[line - 1] || "";
+  const snippet = errorLine.trim().slice(0, 80);
+
+  return {
+    line,
+    column,
+    offset,
+    message: cleanErrorMessage(message),
+    snippet,
+  };
+}
+
+function cleanErrorMessage(msg: string): string {
+  return msg
+    .replace(/^JSON\.parse:\s*/i, "")
+    .replace(/^Unexpected token\s*/i, "Unexpected token ")
+    .replace(/in JSON at position \d+/i, "")
+    .trim();
+}
+
+function getLineColFromOffset(text: string, offset: number): { line: number; column: number } {
+  let line = 1;
+  let column = 1;
+  const safeOffset = Math.min(offset, text.length);
+
+  for (let i = 0; i < safeOffset; i++) {
+    if (text[i] === "\n") {
+      line++;
+      column = 1;
+    } else {
+      column++;
+    }
+  }
+
+  return { line, column };
+}
+
+function getOffsetFromLineCol(text: string, line: number, column: number): number {
+  const lines = text.split("\n");
+  let offset = 0;
+
+  for (let i = 0; i < line - 1 && i < lines.length; i++) {
+    offset += lines[i].length + 1; // +1 for \n
+  }
+
+  return offset + Math.max(0, column - 1);
+}
+
+function detectCommonJsonIssues(text: string, error: JsonValidationError): string | undefined {
+  if (text.includes("'", error.offset - 5) || text.includes("'")) {
+    return "Check for single quotes. Standard JSON requires double quotes for keys and strings.";
+  }
+  if (/,\s*([}\]])/.test(text)) {
+    return "Trailing comma detected before a closing bracket or brace. Trailing commas are invalid in JSON.";
+  }
+  if (/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/.test(text)) {
+    return "Unquoted key detected. JSON keys must be wrapped in double quotes.";
+  }
+  if (text.includes("//") || text.includes("/*")) {
+    return "Comments detected. Standard JSON does not support JavaScript comments.";
+  }
+  return undefined;
+}
