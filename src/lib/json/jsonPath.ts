@@ -132,6 +132,8 @@ export function findPositionForPath(
 
       if (propNode && propNode.children && propNode.children.length > 1) {
         currentNode = propNode.children[1]; // the value node
+      } else if (propNode && propNode.children && propNode.children.length > 0) {
+        currentNode = propNode.children[0]; // fallback to key node
       } else {
         currentNode = undefined;
       }

@@ -23,7 +23,9 @@ export function jsonToXml(jsonString: string, rootElement = "root"): ConversionR
       suppressEmptyNode: false,
     });
 
-    const xmlBody = builder.build(parsed);
+    // Ensure array elements produce valid W3C XML tags (<item>) instead of invalid digit tags (<0>)
+    const dataToBuild = Array.isArray(parsed) ? { item: parsed } : parsed;
+    const xmlBody = builder.build(dataToBuild);
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<${rootElement}>\n${xmlBody}\n</${rootElement}>`;
 
     return {
@@ -105,6 +107,12 @@ export function jsonToCsv(jsonString: string): ConversionResult {
     });
 
     const headers = Array.from(headerSet);
+    if (headers.length === 0) {
+      return {
+        success: true,
+        content: "",
+      };
+    }
 
     // Build CSV string
     const csvLines = [
@@ -129,7 +137,7 @@ export function jsonToCsv(jsonString: string): ConversionResult {
 
 function flattenObject(obj: unknown, prefix = ""): Record<string, unknown> {
   if (obj === null || typeof obj !== "object") {
-    return { [prefix]: obj };
+    return { [prefix || "value"]: obj };
   }
 
   const flattened: Record<string, unknown> = {};

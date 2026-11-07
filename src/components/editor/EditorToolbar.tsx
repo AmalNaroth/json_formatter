@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useEditorStore } from "@/store/editorStore";
+import { formatJson, minifyJson } from "@/lib/json/formatter";
 import {
   Sparkles,
   Minimize2,
@@ -73,8 +74,17 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
 
     if (type === "minified") {
       try {
-        content = JSON.stringify(JSON.parse(inputJson));
+        content = minifyJson(inputJson);
         filename = "document.min.json";
+      } catch {
+        content = inputJson;
+      }
+    } else if (type === "formatted") {
+      try {
+        content = formatJson(inputJson, {
+          indent: settings.indentType === "tabs" ? "tabs" : settings.indentSpaces,
+        });
+        filename = "document.json";
       } catch {
         content = inputJson;
       }

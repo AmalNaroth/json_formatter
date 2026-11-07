@@ -166,14 +166,16 @@ export const useEditorStore = create<EditorState>()(
         }
 
         let formattedOut = get().outputJson;
-        if (settings.autoFormat && valResult.isValid && text.trim()) {
+        if (valResult.isValid && text.trim()) {
           try {
             formattedOut = formatJson(text, {
               indent: settings.indentType === "tabs" ? "tabs" : settings.indentSpaces,
             });
           } catch {
-            // Keep output
+            formattedOut = text;
           }
+        } else if (!text.trim()) {
+          formattedOut = "";
         }
 
         set({
@@ -322,18 +324,20 @@ export const useEditorStore = create<EditorState>()(
       saveDocument: () => {
         const { inputJson } = get();
         try {
-          const rawStorage = localStorage.getItem("json-studio-storage");
-          let parsedStorage: { state?: Record<string, unknown> } = {};
-          if (rawStorage) {
-            try {
-              parsedStorage = JSON.parse(rawStorage);
-            } catch {}
+          if (typeof window !== "undefined") {
+            const rawStorage = localStorage.getItem("json-studio-storage");
+            let parsedStorage: { state?: Record<string, unknown> } = {};
+            if (rawStorage) {
+              try {
+                parsedStorage = JSON.parse(rawStorage);
+              } catch {}
+            }
+            parsedStorage.state = {
+              ...parsedStorage.state,
+              inputJson,
+            };
+            localStorage.setItem("json-studio-storage", JSON.stringify(parsedStorage));
           }
-          parsedStorage.state = {
-            ...parsedStorage.state,
-            inputJson,
-          };
-          localStorage.setItem("json-studio-storage", JSON.stringify(parsedStorage));
 
           const timeStr = new Date().toLocaleTimeString([], {
             hour: "2-digit",

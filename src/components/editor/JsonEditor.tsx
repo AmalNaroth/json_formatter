@@ -137,6 +137,16 @@ export function JsonEditor({
         setCursor(e.position.lineNumber, e.position.column);
       });
     }
+
+    // Immediately handle pending jump-to-line if set during mount
+    if (highlightedLine) {
+      editor.revealLineInCenter(highlightedLine);
+      editor.setPosition({
+        lineNumber: highlightedLine,
+        column: cursor.column || 1,
+      });
+      editor.focus();
+    }
   };
 
   // Drag and drop file loading directly on editor area
@@ -205,6 +215,7 @@ export function JsonEditor({
           theme={settings.theme === "dark" ? DARK_THEME_ID : LIGHT_THEME_ID}
           options={{
             readOnly,
+            domReadOnly: readOnly,
             fontSize: settings.fontSize,
             fontFamily: settings.fontFamily,
             tabSize: settings.tabSize,

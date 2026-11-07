@@ -191,15 +191,27 @@ test("JSON path calculation accuracy", () => {
 });
 
 // 14. JSON repair utility
-test("JSON Auto-Repair (quotes, trailing commas, unquoted keys)", () => {
-  const broken = "{\n  title: 'Awesome App',\n  version: 1,\n}";
+test("JSON Auto-Repair (quotes, trailing commas, unquoted keys, kebab-case, URLs, apostrophes)", () => {
+  const broken = `{\n  title: 'Awesome App',\n  version: 1,\n  url: "https://example.com//test/*123*/",\n  note: "don't break can't break",\n  content-type: 'application/json',\n  // trailing comma\n  items: [1, 2, ],\n}`;
   const repaired = attemptRepairJson(broken);
   const parsed = JSON.parse(repaired);
   assert.strictEqual(parsed.title, "Awesome App");
   assert.strictEqual(parsed.version, 1);
+  assert.strictEqual(parsed.url, "https://example.com//test/*123*/");
+  assert.strictEqual(parsed.note, "don't break can't break");
+  assert.strictEqual(parsed["content-type"], "application/json");
+  assert.deepStrictEqual(parsed.items, [1, 2]);
 });
 
-// 15. Converters (XML, CSV, YAML)
+// 15. Validation diagnostic hint accuracy
+test("Validation diagnostic hint accuracy with apostrophes inside valid strings", () => {
+  const text = `{\n  "description": "It's a great product",\n  "items": [1, 2, ]\n}`;
+  const res = validateJson(text);
+  assert.strictEqual(res.isValid, false);
+  assert(res.hint?.includes("Trailing comma"), `Expected trailing comma hint, got: ${res.hint}`);
+});
+
+// 16. Converters (XML, CSV, YAML)
 test("JSON to XML, CSV, YAML converters", () => {
   const data = JSON.stringify([
     { id: 1, name: "Alice", role: "Admin" },
@@ -209,6 +221,8 @@ test("JSON to XML, CSV, YAML converters", () => {
   const xmlRes = jsonToXml(data);
   assert(xmlRes.success);
   assert(xmlRes.content.includes("<root>"));
+  assert(xmlRes.content.includes("<item>"));
+  assert(!xmlRes.content.includes("<0>")); // Valid W3C XML tags, not <0>
   assert(xmlRes.content.includes("Alice"));
 
   const csvRes = jsonToCsv(data);
@@ -222,7 +236,7 @@ test("JSON to XML, CSV, YAML converters", () => {
   assert(yamlRes.content.includes("name: Alice"));
 });
 
-// 16. Structural Statistics
+// 17. Structural Statistics
 test("JSON structural statistics calculation", () => {
   const json = JSON.stringify({
     a: 1,

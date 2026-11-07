@@ -9,7 +9,6 @@ export function JsonFormatterWorkspace() {
     inputJson,
     setInputJson,
     outputJson,
-    setOutputJson,
     settings,
   } = useEditorStore();
 
@@ -34,8 +33,8 @@ export function JsonFormatterWorkspace() {
       <div className="flex-1 flex flex-col h-full w-full min-h-0 bg-slate-950">
         <JsonEditor
           value={outputJson}
-          onChange={setOutputJson}
-          title="Formatted JSON"
+          readOnly={true}
+          title="Formatted Output"
         />
       </div>
     );
@@ -55,7 +54,7 @@ export function JsonFormatterWorkspace() {
         <div className="flex-1 min-h-[200px] flex flex-col">
           <JsonEditor
             value={outputJson}
-            onChange={setOutputJson}
+            readOnly={true}
             title="Formatted Output"
           />
         </div>
@@ -76,7 +75,7 @@ export function JsonFormatterWorkspace() {
       <div className="flex-1 min-h-[300px] md:min-h-0 flex flex-col">
         <JsonEditor
           value={outputJson}
-          onChange={setOutputJson}
+          readOnly={true}
           title="Formatted Output"
         />
       </div>

@@ -122,17 +122,53 @@ function getOffsetFromLineCol(text: string, line: number, column: number): numbe
 }
 
 function detectCommonJsonIssues(text: string, error: JsonValidationError): string | undefined {
-  if (text.includes("'", error.offset - 5) || text.includes("'")) {
-    return "Check for single quotes. Standard JSON requires double quotes for keys and strings.";
-  }
-  if (/,\s*([}\]])/.test(text)) {
+  const windowStart = Math.max(0, error.offset - 40);
+  const windowEnd = Math.min(text.length, error.offset + 40);
+  const slice = text.slice(windowStart, windowEnd);
+
+  // 1. Trailing comma check around error offset
+  const beforeError = text.slice(Math.max(0, error.offset - 20), error.offset).trim();
+  if (beforeError.endsWith(",") || /,\s*$/.test(beforeError)) {
     return "Trailing comma detected before a closing bracket or brace. Trailing commas are invalid in JSON.";
   }
-  if (/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/.test(text)) {
+  if (/,\s*([}\]])/.test(slice) || /,\s*([}\]])/.test(text.slice(0, error.offset + 5))) {
+    return "Trailing comma detected before a closing bracket or brace. Trailing commas are invalid in JSON.";
+  }
+
+  // 2. Single quotes check near error offset
+  if (error.snippet?.includes("'") || slice.includes("'")) {
+    if (
+      /'\s*:/.test(slice) ||
+      /:\s*'/.test(slice) ||
+      /^\s*'/.test(slice) ||
+      /,\s*'/.test(slice) ||
+      /\[\s*'/.test(slice) ||
+      /{\s*'/.test(slice) ||
+      error.message.includes("Unexpected token '")
+    ) {
+      return "Check for single quotes. Standard JSON requires double quotes for keys and strings.";
+    }
+  }
+
+  // 3. Unquoted key check
+  if (
+    /([{,]\s*)([a-zA-Z0-9_$-]+)\s*:/.test(slice) ||
+    error.message.includes("PropertyNameExpected")
+  ) {
     return "Unquoted key detected. JSON keys must be wrapped in double quotes.";
   }
-  if (text.includes("//") || text.includes("/*")) {
-    return "Comments detected. Standard JSON does not support JavaScript comments.";
+
+  // 4. Comments check
+  if (slice.includes("//") || slice.includes("/*")) {
+    const httpIdx = slice.indexOf("://");
+    const commentIdx = slice.indexOf("//");
+    if (commentIdx !== -1 && (httpIdx === -1 || commentIdx !== httpIdx + 1)) {
+      return "Comments detected. Standard JSON does not support JavaScript comments.";
+    }
+    if (slice.includes("/*")) {
+      return "Comments detected. Standard JSON does not support JavaScript comments.";
+    }
   }
+
   return undefined;
 }

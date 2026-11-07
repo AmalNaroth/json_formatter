@@ -119,6 +119,7 @@ export function scanAndMatchBrackets(
   const allTokens: BracketToken[] = [];
 
   let inString = false;
+  let stringDelimiter: '"' | "'" | null = null;
   let isEscaped = false;
   let line = 1;
   let column = 1;
@@ -140,16 +141,18 @@ export function scanAndMatchBrackets(
         isEscaped = false;
       } else if (ch === "\\") {
         isEscaped = true;
-      } else if (ch === '"') {
+      } else if (ch === stringDelimiter) {
         inString = false;
+        stringDelimiter = null;
       }
       column++;
       continue;
     }
 
     // Outside string
-    if (ch === '"') {
+    if (ch === '"' || ch === "'") {
       inString = true;
+      stringDelimiter = ch;
       isEscaped = false;
       column++;
       continue;
