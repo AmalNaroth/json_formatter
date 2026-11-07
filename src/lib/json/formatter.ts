@@ -64,44 +64,76 @@ export function sortObjectKeys(obj: unknown): unknown {
 /**
  * Intelligent JSON repair utility for common syntax errors:
  * - Trailing and duplicate commas in arrays and objects
+ * - Missing commas between properties and array items
+ * - Missing or mismatched closing brackets and braces ({ }, [ ])
  * - Single quotes -> double quotes (handling apostrophes inside strings & escaped quotes)
- * - Unquoted object keys (standard, kebab-case, $, _)
+ * - Unclosed string literals before newlines
+ * - Unquoted object keys (standard, numbers, kebab-case, $, _, @, #)
  * - Unquoted string values
+ * - Python literals (True -> true, False -> false, None -> null)
+ * - JavaScript literals (undefined -> null, NaN -> null)
+ * - Strips Markdown code fences (```json ... ```)
+ * - Strips variable declarations (const x =, var x =) and trailing semicolons
  * - JavaScript comments (single-line // and multi-line /* ... * /)
  * - Preserves double-quoted strings (URLs, comments inside strings) completely untouched
  */
 export function attemptRepairJson(brokenJson: string): string {
   if (!brokenJson.trim()) return "";
 
-  let cleaned = "";
+  let cleaned = brokenJson.trim();
+
+  // 1. Strip Markdown code fences: ```json ... ``` or ``` ... ```
+  cleaned = cleaned.replace(/^```[a-zA-Z0-9_-]*\s*\n?/i, "");
+  cleaned = cleaned.replace(/\n?```\s*$/i, "");
+  cleaned = cleaned.trim();
+
+  // 2. Strip JavaScript variable wrappers and trailing semicolons:
+  // e.g. "const data = { ... };" or "var config = [ ... ];" or trailing ";"
+  cleaned = cleaned.replace(
+    /^(?:(?:const|let|var)\s+[a-zA-Z0-9_$]+|window\.[a-zA-Z0-9_$]+|[a-zA-Z0-9_$]+)\s*=\s*/,
+    ""
+  );
+  cleaned = cleaned.replace(/;\s*$/, "").trim();
+
+  // 3. First pass: Handle strings and comments, normalize string escapes
+  let pass1 = "";
   let i = 0;
-  const len = brokenJson.length;
+  const len = cleaned.length;
 
-  // Step 1: Scan string tokens and comments
   while (i < len) {
-    const ch = brokenJson[i];
+    const ch = cleaned[i];
 
-    // Double-quoted string: preserve verbatim (do not strip //, /*, or ' inside it)
+    // Double-quoted string: preserve verbatim
     if (ch === '"') {
-      cleaned += '"';
+      pass1 += '"';
       i++;
+      let closed = false;
       while (i < len) {
-        const strChar = brokenJson[i];
+        const strChar = cleaned[i];
         if (strChar === "\\") {
-          cleaned += strChar;
+          pass1 += strChar;
           i++;
           if (i < len) {
-            cleaned += brokenJson[i];
+            pass1 += cleaned[i];
             i++;
           }
         } else if (strChar === '"') {
-          cleaned += '"';
+          pass1 += '"';
           i++;
+          closed = true;
+          break;
+        } else if (strChar === "\n") {
+          // Unclosed string on this line: close it automatically before newline
+          pass1 += '"';
+          closed = true;
           break;
         } else {
-          cleaned += strChar;
+          pass1 += strChar;
           i++;
         }
+      }
+      if (!closed) {
+        pass1 += '"';
       }
       continue;
     }
@@ -111,11 +143,11 @@ export function attemptRepairJson(brokenJson: string): string {
       i++;
       let content = "";
       while (i < len) {
-        const strChar = brokenJson[i];
+        const strChar = cleaned[i];
         if (strChar === "\\") {
           i++;
           if (i < len) {
-            const nextChar = brokenJson[i];
+            const nextChar = cleaned[i];
             if (nextChar === "'") {
               content += "'";
             } else {
@@ -129,138 +161,270 @@ export function attemptRepairJson(brokenJson: string): string {
         } else if (strChar === '"') {
           content += '\\"';
           i++;
+        } else if (strChar === "\n") {
+          break;
         } else {
           content += strChar;
           i++;
         }
       }
-      cleaned += '"' + content + '"';
+      pass1 += '"' + content + '"';
       continue;
     }
 
     // Single-line comment: // (outside strings)
-    if (ch === "/" && brokenJson[i + 1] === "/") {
+    if (ch === "/" && cleaned[i + 1] === "/") {
       i += 2;
-      while (i < len && brokenJson[i] !== "\n" && brokenJson[i] !== "\r") {
+      while (i < len && cleaned[i] !== "\n" && cleaned[i] !== "\r") {
         i++;
       }
       continue;
     }
 
     // Multi-line comment: /* ... */ (outside strings)
-    if (ch === "/" && brokenJson[i + 1] === "*") {
+    if (ch === "/" && cleaned[i + 1] === "*") {
       i += 2;
-      while (i < len && !(brokenJson[i] === "*" && brokenJson[i + 1] === "/")) {
+      while (i < len && !(cleaned[i] === "*" && cleaned[i + 1] === "/")) {
         i++;
       }
       if (i < len) i += 2; // skip */
       continue;
     }
 
-    cleaned += ch;
+    pass1 += ch;
     i++;
   }
 
-  // Step 2: Quote unquoted keys (outside double-quoted strings)
-  let keyRepaired = "";
+  // 4. Second pass: Normalize Python and JS constants, and quote unquoted keys
+  let pass2 = "";
   let j = 0;
-  const cleanedLen = cleaned.length;
-  while (j < cleanedLen) {
-    if (cleaned[j] === '"') {
-      keyRepaired += '"';
+  const p1Len = pass1.length;
+
+  while (j < p1Len) {
+    if (pass1[j] === '"') {
+      pass2 += '"';
       j++;
-      while (j < cleanedLen) {
-        const c = cleaned[j];
+      while (j < p1Len) {
+        const c = pass1[j];
         if (c === "\\") {
-          keyRepaired += c;
+          pass2 += c;
           j++;
-          if (j < cleanedLen) {
-            keyRepaired += cleaned[j];
+          if (j < p1Len) {
+            pass2 += pass1[j];
             j++;
           }
         } else if (c === '"') {
-          keyRepaired += '"';
+          pass2 += '"';
           j++;
           break;
         } else {
-          keyRepaired += c;
+          pass2 += c;
           j++;
         }
       }
       continue;
     }
 
-    // Check for unquoted key: e.g. identifier followed by ":"
-    const rest = cleaned.slice(j);
-    const keyMatch = rest.match(/^([a-zA-Z_$][a-zA-Z0-9_$-]*)\s*:/);
+    const rest = pass1.slice(j);
+
+    // Python / JS literal constants
+    if (/^True\b/.test(rest)) {
+      pass2 += "true";
+      j += 4;
+      continue;
+    }
+    if (/^False\b/.test(rest)) {
+      pass2 += "false";
+      j += 5;
+      continue;
+    }
+    if (/^None\b/.test(rest)) {
+      pass2 += "null";
+      j += 4;
+      continue;
+    }
+    if (/^undefined\b/.test(rest)) {
+      pass2 += "null";
+      j += 9;
+      continue;
+    }
+    if (/^NaN\b/.test(rest)) {
+      pass2 += "null";
+      j += 3;
+      continue;
+    }
+
+    // Quote unquoted keys: e.g. identifier followed by ":"
+    const keyMatch = rest.match(/^([a-zA-Z0-9_$@#.-]+)\s*:/);
     if (keyMatch) {
-      keyRepaired += '"' + keyMatch[1] + '":';
+      pass2 += '"' + keyMatch[1] + '":';
       j += keyMatch[0].length;
       continue;
     }
 
-    keyRepaired += cleaned[j];
+    pass2 += pass1[j];
     j++;
   }
 
-  // Step 3: Remove trailing and duplicate commas (outside double-quoted strings)
-  let commaRepaired = "";
+  // 5. Third pass: Insert missing commas between lines
+  let pass3 = "";
+  const lines = pass2.split("\n");
+  for (let l = 0; l < lines.length; l++) {
+    let line = lines[l];
+    const trimmed = line.trim();
+
+    if (l < lines.length - 1 && trimmed.length > 0) {
+      const endsWithValue =
+        !trimmed.endsWith(",") &&
+        !trimmed.endsWith("{") &&
+        !trimmed.endsWith("[") &&
+        !trimmed.endsWith(":") &&
+        (trimmed.endsWith('"') ||
+          /\b(true|false|null|\d+)\b$/.test(trimmed) ||
+          trimmed.endsWith("}") ||
+          trimmed.endsWith("]"));
+
+      if (endsWithValue) {
+        let nextLine = "";
+        for (let m = l + 1; m < lines.length; m++) {
+          if (lines[m].trim().length > 0) {
+            nextLine = lines[m].trim();
+            break;
+          }
+        }
+        if (
+          nextLine &&
+          !nextLine.startsWith("}") &&
+          !nextLine.startsWith("]") &&
+          !nextLine.startsWith(",") &&
+          (nextLine.startsWith('"') ||
+            /^[a-zA-Z0-9_$]/.test(nextLine) ||
+            nextLine.startsWith("{") ||
+            nextLine.startsWith("["))
+        ) {
+          line += ",";
+        }
+      }
+    }
+    pass3 += (l > 0 ? "\n" : "") + line;
+  }
+
+  // 6. Fourth pass: Remove trailing and duplicate commas (outside strings)
+  let pass4 = "";
   let k = 0;
-  const keyLen = keyRepaired.length;
-  while (k < keyLen) {
-    if (keyRepaired[k] === '"') {
-      commaRepaired += '"';
+  const p3Len = pass3.length;
+  while (k < p3Len) {
+    if (pass3[k] === '"') {
+      pass4 += '"';
       k++;
-      while (k < keyLen) {
-        const c = keyRepaired[k];
+      while (k < p3Len) {
+        const c = pass3[k];
         if (c === "\\") {
-          commaRepaired += c;
+          pass4 += c;
           k++;
-          if (k < keyLen) {
-            commaRepaired += keyRepaired[k];
+          if (k < p3Len) {
+            pass4 += pass3[k];
             k++;
           }
         } else if (c === '"') {
-          commaRepaired += '"';
+          pass4 += '"';
           k++;
           break;
         } else {
-          commaRepaired += c;
+          pass4 += c;
           k++;
         }
       }
       continue;
     }
 
-    if (keyRepaired[k] === ",") {
-      // Check following non-whitespace character
+    if (pass3[k] === ",") {
       let nextIdx = k + 1;
-      while (nextIdx < keyLen && /\s/.test(keyRepaired[nextIdx])) {
+      while (nextIdx < p3Len && /\s/.test(pass3[nextIdx])) {
         nextIdx++;
       }
       if (
-        nextIdx < keyLen &&
-        (keyRepaired[nextIdx] === "}" ||
-          keyRepaired[nextIdx] === "]" ||
-          keyRepaired[nextIdx] === ",")
+        nextIdx < p3Len &&
+        (pass3[nextIdx] === "}" || pass3[nextIdx] === "]" || pass3[nextIdx] === ",")
       ) {
-        // Skip comma!
         k++;
         continue;
       }
     }
 
-    commaRepaired += keyRepaired[k];
+    pass4 += pass3[k];
     k++;
   }
 
-  // Step 4: Validate or try unquoted literal values fallback
+  // 7. Fifth pass: Balance unclosed brackets and braces
+  let balanced = "";
+  const bracketStack: string[] = [];
+  let n = 0;
+  const p4Len = pass4.length;
+
+  while (n < p4Len) {
+    const c = pass4[n];
+    if (c === '"') {
+      balanced += '"';
+      n++;
+      while (n < p4Len) {
+        const sc = pass4[n];
+        if (sc === "\\") {
+          balanced += sc;
+          n++;
+          if (n < p4Len) {
+            balanced += pass4[n];
+            n++;
+          }
+        } else if (sc === '"') {
+          balanced += '"';
+          n++;
+          break;
+        } else {
+          balanced += sc;
+          n++;
+        }
+      }
+      continue;
+    }
+
+    if (c === "{") {
+      bracketStack.push("}");
+      balanced += "{";
+    } else if (c === "[") {
+      bracketStack.push("]");
+      balanced += "[";
+    } else if (c === "}" || c === "]") {
+      const matchIdx = bracketStack.lastIndexOf(c);
+      if (matchIdx !== -1) {
+        while (bracketStack.length > matchIdx + 1) {
+          const innerMissing = bracketStack.pop();
+          balanced += innerMissing + " ";
+        }
+        bracketStack.pop();
+        balanced += c;
+      } else {
+        // Extra closing bracket: omit
+      }
+    } else {
+      balanced += c;
+    }
+    n++;
+  }
+
+  // Append any remaining unclosed brackets in reverse stack order
+  while (bracketStack.length > 0) {
+    const missing = bracketStack.pop();
+    balanced += "\n" + missing;
+  }
+
+  // 8. Sixth pass: Attempt parsing; if unquoted string values remain, quote them
   try {
-    JSON.parse(commaRepaired);
-    return commaRepaired;
+    const parsed = JSON.parse(balanced);
+    return JSON.stringify(parsed, null, 2);
   } catch {
-    // Attempt quoting unquoted string values (e.g. { name: John })
-    const valueRepaired = commaRepaired.replace(
+    // Attempt quoting unquoted word values (e.g. { name: John })
+    const valueRepaired = balanced.replace(
       /:\s*([a-zA-Z_$][a-zA-Z0-9_$]*)\s*(?=[,\}\]])/g,
       (match, word) => {
         if (word === "true" || word === "false" || word === "null") {
@@ -270,8 +434,7 @@ export function attemptRepairJson(brokenJson: string): string {
       }
     );
 
-    JSON.parse(valueRepaired);
-    return valueRepaired;
+    const parsed = JSON.parse(valueRepaired);
+    return JSON.stringify(parsed, null, 2);
   }
 }
-

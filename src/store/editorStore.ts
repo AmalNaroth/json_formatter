@@ -276,13 +276,20 @@ export const useEditorStore = create<EditorState>()(
 
       repairInput: () => {
         const { inputJson } = get();
+        if (!inputJson.trim()) {
+          get().showToast("Please enter or paste JSON to repair");
+          return;
+        }
+
         try {
           const repaired = attemptRepairJson(inputJson);
           get().setInputJson(repaired);
           set({ outputJson: repaired });
-          get().showToast("Repaired JSON syntax issues!");
+          get().showToast("Repaired JSON syntax issues successfully!");
         } catch (err: unknown) {
-          get().showToast(`Repair unsuccessful: ${err instanceof Error ? err.message : String(err)}`);
+          get().showToast(
+            `Unable to auto-repair: ${err instanceof Error ? err.message : String(err)}`
+          );
         }
       },
 

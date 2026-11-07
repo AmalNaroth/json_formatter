@@ -203,6 +203,29 @@ test("JSON Auto-Repair (quotes, trailing commas, unquoted keys, kebab-case, URLs
   assert.deepStrictEqual(parsed.items, [1, 2]);
 });
 
+test("JSON Auto-Repair (unclosed brackets, missing commas, Python literals, code fences)", () => {
+  // Test unclosed bracket and missing comma
+  const unclosed = `{\n  "service": "api"\n  "items": [1, 2, 3\n}`;
+  const repaired1 = attemptRepairJson(unclosed);
+  const parsed1 = JSON.parse(repaired1);
+  assert.strictEqual(parsed1.service, "api");
+  assert.deepStrictEqual(parsed1.items, [1, 2, 3]);
+
+  // Test Python dictionary
+  const pyDict = `{"active": True, "count": None, "archived": False}`;
+  const repaired2 = attemptRepairJson(pyDict);
+  const parsed2 = JSON.parse(repaired2);
+  assert.strictEqual(parsed2.active, true);
+  assert.strictEqual(parsed2.count, null);
+  assert.strictEqual(parsed2.archived, false);
+
+  // Test Markdown fence and var assignment
+  const mdWrapped = '```json\nconst data = { "id": 100 };\n```';
+  const repaired3 = attemptRepairJson(mdWrapped);
+  const parsed3 = JSON.parse(repaired3);
+  assert.strictEqual(parsed3.id, 100);
+});
+
 // 15. Validation diagnostic hint accuracy
 test("Validation diagnostic hint accuracy with apostrophes inside valid strings", () => {
   const text = `{\n  "description": "It's a great product",\n  "items": [1, 2, ]\n}`;
