@@ -103,7 +103,7 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
   };
 
   return (
-    <div className="h-10 border-b border-slate-800 bg-slate-900/60 px-3 flex items-center justify-between select-none z-10 shrink-0 text-xs">
+    <div className="h-10 border-b border-slate-800/80 bg-[#0c111d]/90 px-3 flex items-center justify-between select-none z-10 shrink-0 text-xs backdrop-blur-xs">
       {/* Hidden File Input */}
       <input
         ref={fileInputRef}
@@ -118,7 +118,7 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
         {/* Format / Beautify */}
         <button
           onClick={formatInput}
-          className="flex items-center space-x-1.5 px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-medium shadow-sm transition-all"
+          className="flex items-center space-x-1.5 px-3 py-1 rounded-md bg-sky-600 hover:bg-sky-500 text-white font-medium shadow-xs shadow-sky-600/30 transition-all active:scale-[0.98]"
           title="Format / Beautify JSON"
         >
           <Sparkles className="w-3.5 h-3.5" />
@@ -128,7 +128,7 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
         {/* Minify */}
         <button
           onClick={minifyInput}
-          className="flex items-center space-x-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+          className="flex items-center space-x-1 px-2.5 py-1 rounded-md bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-750 hover:border-slate-700 transition-colors active:scale-[0.98]"
           title="Minify / Compact into single line"
         >
           <Minimize2 className="w-3.5 h-3.5" />
@@ -138,7 +138,7 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
         {/* Repair */}
         <button
           onClick={repairInput}
-          className="flex items-center space-x-1 px-2 py-1 rounded bg-slate-800/80 hover:bg-slate-700 text-amber-300 border border-amber-900/50 hover:border-amber-700 transition-colors"
+          className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-amber-950/40 hover:bg-amber-950/70 text-amber-300 border border-amber-900/60 hover:border-amber-700 transition-colors active:scale-[0.98]"
           title="Attempt Auto-Repair for unquoted keys, trailing commas, single quotes"
         >
           <Wrench className="w-3.5 h-3.5 text-amber-400" />
@@ -151,7 +151,7 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
         <div className="relative">
           <button
             onClick={() => setIndentMenuOpen(!indentMenuOpen)}
-            className="flex items-center space-x-1 px-2 py-1 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+            className="flex items-center space-x-1 px-2.5 py-1 rounded-md bg-slate-850 hover:bg-slate-800 text-slate-300 border border-slate-750 hover:border-slate-700 transition-colors"
             title="Configure Indentation"
           >
             <AlignLeft className="w-3.5 h-3.5 text-slate-400" />
@@ -169,7 +169,7 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
                 className="fixed inset-0 z-30"
                 onClick={() => setIndentMenuOpen(false)}
               />
-              <div className="absolute left-0 mt-1 w-36 bg-slate-900 border border-slate-800 rounded-lg shadow-xl shadow-black/50 z-40 py-1 text-xs">
+              <div className="absolute left-0 mt-1 w-36 bg-[#0d1322] border border-slate-800 rounded-lg shadow-xl shadow-black/60 z-40 py-1 text-xs">
                 {[
                   { label: "2 Spaces", spaces: 2, type: "spaces" as const },
                   { label: "3 Spaces", spaces: 3, type: "spaces" as const },
@@ -239,7 +239,7 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
         {/* Copy */}
         <button
           onClick={handleCopy}
-          className="flex items-center space-x-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+          className="flex items-center space-x-1 px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors"
           title="Copy JSON to clipboard"
         >
           {copied ? (
@@ -253,7 +253,7 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
         {/* Upload File */}
         <button
           onClick={() => fileInputRef.current?.click()}
-          className="flex items-center space-x-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+          className="flex items-center space-x-1 px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors"
           title="Upload .json file from disk"
         >
           <Upload className="w-3.5 h-3.5" />
@@ -264,7 +264,7 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
         <div className="relative">
           <button
             onClick={() => setDownloadMenuOpen(!downloadMenuOpen)}
-            className="flex items-center space-x-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+            className="flex items-center space-x-1 px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors"
             title="Download JSON file"
           >
             <Download className="w-3.5 h-3.5" />
@@ -278,7 +278,7 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
                 className="fixed inset-0 z-30"
                 onClick={() => setDownloadMenuOpen(false)}
               />
-              <div className="absolute right-0 mt-1 w-44 bg-slate-900 border border-slate-800 rounded-lg shadow-xl shadow-black/50 z-40 py-1 text-xs">
+              <div className="absolute right-0 mt-1 w-44 bg-[#0d1322] border border-slate-800 rounded-lg shadow-xl shadow-black/60 z-40 py-1 text-xs">
                 <button
                   onClick={() => {
                     handleDownload("formatted");

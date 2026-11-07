@@ -34,9 +34,9 @@ export function JsonTreeView() {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-slate-950 text-slate-200 overflow-hidden min-h-0">
+    <div className="flex-1 flex flex-col h-full bg-[#0a0e17] text-slate-200 overflow-hidden min-h-0">
       {/* Tree View Controls */}
-      <div className="h-10 px-3 bg-slate-900/80 border-b border-slate-800 flex items-center justify-between text-xs select-none shrink-0 gap-3">
+      <div className="h-10 px-3 bg-[#0c111d] border-b border-slate-800/80 flex items-center justify-between text-xs select-none shrink-0 gap-3">
         {/* Search Input */}
         <div className="relative flex-1 max-w-sm">
           <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -45,7 +45,7 @@ export function JsonTreeView() {
             placeholder="Search keys or values..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-800 rounded-md pl-8 pr-7 py-1 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
+            className="w-full bg-[#080c14] border border-slate-800 rounded-md pl-8 pr-7 py-1 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
           />
           {searchQuery && (
             <button

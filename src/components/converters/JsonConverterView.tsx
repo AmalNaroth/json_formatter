@@ -5,7 +5,7 @@ import { useEditorStore } from "@/store/editorStore";
 import { SupportedConverter } from "@/lib/json/converters";
 import { JsonEditor } from "../editor/JsonEditor";
 import Editor from "@monaco-editor/react";
-import { DARK_THEME_ID, LIGHT_THEME_ID } from "@/lib/monaco/monacoTheme";
+import { DARK_THEME_ID } from "@/lib/monaco/monacoTheme";
 import {
   Copy,
   Check,
@@ -84,9 +84,9 @@ export function JsonConverterView() {
   };
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row h-full w-full min-h-0 bg-slate-950 overflow-hidden">
+    <div className="flex-1 flex flex-col md:flex-row h-full w-full min-h-0 bg-[#0a0e17] overflow-hidden">
       {/* Input JSON Editor */}
-      <div className="flex-1 flex flex-col h-full min-h-[300px] border-b md:border-b-0 md:border-r border-slate-800">
+      <div className="flex-1 flex flex-col h-full min-h-[300px] border-b md:border-b-0 md:border-r border-slate-800/80">
         <JsonEditor
           value={inputJson}
           onChange={setInputJson}
@@ -97,7 +97,7 @@ export function JsonConverterView() {
       {/* Output Converted Side */}
       <div className="flex-1 flex flex-col h-full min-h-[300px]">
         {/* Converter Selector & Actions Toolbar */}
-        <div className="h-10 px-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-xs select-none shrink-0">
+        <div className="h-10 px-3 bg-[#0c111d] border-b border-slate-800/80 flex items-center justify-between text-xs select-none shrink-0">
           {/* Format Tabs */}
           <div className="flex items-center space-x-1">
             {converterOptions.map((opt) => (
@@ -147,7 +147,7 @@ export function JsonConverterView() {
             height="100%"
             language={currentOption.lang}
             value={converterOutput || "// Converter output will appear here"}
-            theme={settings.theme === "dark" ? DARK_THEME_ID : LIGHT_THEME_ID}
+            theme={DARK_THEME_ID}
             options={{
               readOnly: true,
               fontSize: settings.fontSize,

@@ -14,7 +14,7 @@ import { JsonStatisticsView } from "@/components/converters/JsonStatisticsView";
 import { Toast } from "@/components/ui/Toast";
 
 export default function Home() {
-  const { activeTab, settings, saveDocument } = useEditorStore();
+  const { activeTab, saveDocument } = useEditorStore();
 
   // Keyboard shortcut for Cmd+S / Ctrl+S to save document locally
   useEffect(() => {
@@ -28,20 +28,8 @@ export default function Home() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [saveDocument]);
 
-  // Sync theme with document element
-  useEffect(() => {
-    const root = document.documentElement;
-    if (settings.theme === "dark") {
-      root.classList.add("dark");
-      root.classList.remove("light");
-    } else {
-      root.classList.remove("dark");
-      root.classList.add("light");
-    }
-  }, [settings.theme]);
-
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#080c14] text-slate-100">
       {/* Top Navigation */}
       <Navbar />
 

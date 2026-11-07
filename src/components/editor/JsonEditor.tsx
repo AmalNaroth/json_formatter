@@ -6,7 +6,6 @@ import { useEditorStore } from "@/store/editorStore";
 import {
   registerMonacoThemes,
   DARK_THEME_ID,
-  LIGHT_THEME_ID,
 } from "@/lib/monaco/monacoTheme";
 import { scanAndMatchBrackets } from "@/lib/json/bracketMatcher";
 
@@ -43,14 +42,13 @@ export function JsonEditor({
 
   const [isDragOver, setIsDragOver] = useState(false);
 
-  // Re-register and apply theme whenever theme or bracket palette changes
+  // Re-register and apply theme whenever bracket palette changes
   useEffect(() => {
     if (monacoRef.current) {
       registerMonacoThemes(monacoRef.current, settings.bracketColorization);
-      const themeId = settings.theme === "dark" ? DARK_THEME_ID : LIGHT_THEME_ID;
-      monacoRef.current.editor.setTheme(themeId);
+      monacoRef.current.editor.setTheme(DARK_THEME_ID);
     }
-  }, [settings.theme, settings.bracketColorization]);
+  }, [settings.bracketColorization]);
 
   // Jump to highlighted line and column if requested
   useEffect(() => {
@@ -123,8 +121,7 @@ export function JsonEditor({
     monacoRef.current = monaco;
 
     registerMonacoThemes(monaco, settings.bracketColorization);
-    const themeId = settings.theme === "dark" ? DARK_THEME_ID : LIGHT_THEME_ID;
-    monaco.editor.setTheme(themeId);
+    monaco.editor.setTheme(DARK_THEME_ID);
 
     // Bind Ctrl+S / Cmd+S within Monaco editor focus context
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
@@ -180,20 +177,20 @@ export function JsonEditor({
 
   return (
     <div
-      className="flex-1 flex flex-col h-full w-full relative min-h-0 bg-slate-950 overflow-hidden"
+      className="flex-1 flex flex-col h-full w-full relative min-h-0 bg-[#0a0e17] overflow-hidden"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
       {/* Editor Header / Title bar */}
       {title && (
-        <div className="h-7 px-3 bg-slate-900/80 border-b border-slate-800 flex items-center justify-between text-xs select-none shrink-0 font-medium text-slate-300">
+        <div className="h-7 px-3 bg-[#0c111d] border-b border-slate-800/80 flex items-center justify-between text-xs select-none shrink-0 font-medium text-slate-300">
           <div className="flex items-center space-x-2">
             <span>{title}</span>
             {badge}
           </div>
           {readOnly && (
-            <span className="text-[10px] text-slate-500 font-mono uppercase bg-slate-800 px-1.5 py-0.5 rounded">
+            <span className="text-[10px] text-slate-400 font-mono uppercase bg-slate-800/80 border border-slate-700/60 px-1.5 py-0.5 rounded">
               Read-Only
             </span>
           )}
@@ -212,7 +209,7 @@ export function JsonEditor({
             }
           }}
           onMount={handleEditorMount}
-          theme={settings.theme === "dark" ? DARK_THEME_ID : LIGHT_THEME_ID}
+          theme={DARK_THEME_ID}
           options={{
             readOnly,
             domReadOnly: readOnly,

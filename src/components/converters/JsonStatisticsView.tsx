@@ -22,7 +22,7 @@ export function JsonStatisticsView() {
 
   if (!isValid || !statistics) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center bg-slate-950 text-slate-200">
+      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center bg-[#0a0e17] text-slate-200">
         <div className="w-12 h-12 rounded-full bg-amber-950/50 border border-amber-800/60 flex items-center justify-center text-amber-400 mb-3">
           <AlertTriangle className="w-6 h-6" />
         </div>
@@ -103,7 +103,7 @@ export function JsonStatisticsView() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-y-auto p-4 sm:p-6 bg-slate-950 text-slate-200">
+    <div className="flex-1 flex flex-col h-full overflow-y-auto p-4 sm:p-6 bg-[#0a0e17] text-slate-200">
       <div className="max-w-5xl mx-auto w-full space-y-6">
         {/* Title Banner */}
         <div className="flex items-center justify-between pb-4 border-b border-slate-800">

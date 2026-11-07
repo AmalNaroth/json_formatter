@@ -88,7 +88,6 @@ interface EditorState {
   setActiveTab: (tab: MainViewTab) => void;
   setActiveConverter: (conv: SupportedConverter) => void;
   setLayout: (layout: EditorLayoutMode) => void;
-  setTheme: (theme: "dark" | "light") => void;
   setIsSettingsOpen: (open: boolean) => void;
   updateSettings: (partial: Partial<EditorSettings>) => void;
   updateBracketConfig: (partial: Partial<BracketColorizationConfig>) => void;
@@ -218,9 +217,6 @@ export const useEditorStore = create<EditorState>()(
 
       setLayout: (layout: EditorLayoutMode) =>
         set((state) => ({ settings: { ...state.settings, layout } })),
-
-      setTheme: (theme: "dark" | "light") =>
-        set((state) => ({ settings: { ...state.settings, theme } })),
 
       setIsSettingsOpen: (open: boolean) => set({ isSettingsOpen: open }),
 

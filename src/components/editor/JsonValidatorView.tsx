@@ -24,9 +24,9 @@ export function JsonValidatorView() {
   } = useEditorStore();
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row h-full w-full min-h-0 bg-slate-950 overflow-hidden">
+    <div className="flex-1 flex flex-col md:flex-row h-full w-full min-h-0 bg-[#0a0e17] overflow-hidden">
       {/* Editor Side */}
-      <div className="flex-1 flex flex-col h-full min-h-[300px] border-b md:border-b-0 md:border-r border-slate-800">
+      <div className="flex-1 flex flex-col h-full min-h-[300px] border-b md:border-b-0 md:border-r border-slate-800/80">
         <JsonEditor
           value={inputJson}
           onChange={setInputJson}
@@ -46,7 +46,7 @@ export function JsonValidatorView() {
       </div>
 
       {/* Diagnostics / Report Side */}
-      <div className="w-full md:w-96 flex flex-col h-full bg-slate-900/60 p-4 overflow-y-auto space-y-4 shrink-0 text-xs">
+      <div className="w-full md:w-96 flex flex-col h-full bg-[#0c111d]/90 p-4 overflow-y-auto space-y-4 shrink-0 text-xs border-l border-slate-800/80">
         {/* Status Header Card */}
         <div
           className={`p-4 rounded-xl border flex items-start space-x-3 ${isValid

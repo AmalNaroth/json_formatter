@@ -60,7 +60,7 @@ export function StatusBar() {
   };
 
   return (
-    <footer className="h-7 bg-slate-900 border-t border-slate-800 text-[11px] text-slate-400 px-3 flex items-center justify-between select-none z-20 shrink-0 font-mono">
+    <footer className="h-7 bg-[#0a0e17] border-t border-slate-800/80 text-[11px] text-slate-400 px-3 flex items-center justify-between select-none z-20 shrink-0 font-mono">
       {/* Left side: Path breadcrumbs & Enclosing Scope */}
       <div className="flex items-center space-x-3 overflow-x-auto no-scrollbar py-0.5">
         {/* Enclosing bracket nesting level badge */}

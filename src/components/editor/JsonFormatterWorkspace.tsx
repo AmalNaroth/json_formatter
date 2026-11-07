@@ -17,7 +17,7 @@ export function JsonFormatterWorkspace() {
   // Single Editor Mode - Input only
   if (layout === "single-input") {
     return (
-      <div className="flex-1 flex flex-col h-full w-full min-h-0 bg-slate-950">
+      <div className="flex-1 flex flex-col h-full w-full min-h-0 bg-[#0a0e17]">
         <JsonEditor
           value={inputJson}
           onChange={setInputJson}
@@ -30,7 +30,7 @@ export function JsonFormatterWorkspace() {
   // Single Editor Mode - Output only
   if (layout === "single-output") {
     return (
-      <div className="flex-1 flex flex-col h-full w-full min-h-0 bg-slate-950">
+      <div className="flex-1 flex flex-col h-full w-full min-h-0 bg-[#0a0e17]">
         <JsonEditor
           value={outputJson}
           readOnly={true}
@@ -43,7 +43,7 @@ export function JsonFormatterWorkspace() {
   // Stacked Layout (Split Vertical)
   if (layout === "split-vertical") {
     return (
-      <div className="flex-1 flex flex-col h-full w-full min-h-0 divide-y divide-slate-800 bg-slate-950">
+      <div className="flex-1 flex flex-col h-full w-full min-h-0 divide-y divide-slate-800/80 bg-[#0a0e17]">
         <div className="flex-1 min-h-[200px] flex flex-col">
           <JsonEditor
             value={inputJson}
@@ -64,7 +64,7 @@ export function JsonFormatterWorkspace() {
 
   // Split Horizontal (Side by side on desktop, stacked on mobile/tablet)
   return (
-    <div className="flex-1 flex flex-col md:flex-row h-full w-full min-h-0 divide-y md:divide-y-0 md:divide-x divide-slate-800 bg-slate-950">
+    <div className="flex-1 flex flex-col md:flex-row h-full w-full min-h-0 divide-y md:divide-y-0 md:divide-x divide-slate-800/80 bg-[#0a0e17]">
       <div className="flex-1 min-h-[300px] md:min-h-0 flex flex-col">
         <JsonEditor
           value={inputJson}

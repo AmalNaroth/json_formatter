@@ -10,8 +10,6 @@ import {
   ListTree,
   ArrowLeftRight,
   BarChart3,
-  Sun,
-  Moon,
   Settings,
   Columns,
   Rows,
@@ -24,7 +22,6 @@ export function Navbar() {
     activeTab,
     setActiveTab,
     settings,
-    setTheme,
     setLayout,
     setIsSettingsOpen,
     isValid,
@@ -33,61 +30,61 @@ export function Navbar() {
   const [layoutMenuOpen, setLayoutMenuOpen] = useState(false);
 
   const navItems: { id: MainViewTab; label: string; icon: React.ReactNode }[] = [
-    { id: "formatter", label: "Formatter", icon: <Code2 className="w-4 h-4" /> },
+    { id: "formatter", label: "Formatter", icon: <Code2 className="w-3.5 h-3.5" /> },
     {
       id: "validator",
       label: "Validator",
       icon: isValid ? (
-        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
       ) : (
-        <AlertTriangle className="w-4 h-4 text-rose-400" />
+        <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
       ),
     },
-    { id: "viewer", label: "Tree Viewer", icon: <ListTree className="w-4 h-4" /> },
-    { id: "converters", label: "Converters", icon: <ArrowLeftRight className="w-4 h-4" /> },
-    { id: "statistics", label: "Statistics", icon: <BarChart3 className="w-4 h-4" /> },
+    { id: "viewer", label: "Tree Viewer", icon: <ListTree className="w-3.5 h-3.5" /> },
+    { id: "converters", label: "Converters", icon: <ArrowLeftRight className="w-3.5 h-3.5" /> },
+    { id: "statistics", label: "Statistics", icon: <BarChart3 className="w-3.5 h-3.5" /> },
   ];
 
   return (
-    <header className="h-14 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md px-3 sm:px-4 flex items-center justify-between select-none z-30 shrink-0">
+    <header className="h-[52px] border-b border-slate-800/80 bg-[#0a0e17]/95 backdrop-blur-md px-3 sm:px-4 flex items-center justify-between select-none z-30 shrink-0">
       {/* Brand & Main Nav */}
-      <div className="flex items-center space-x-3 sm:space-x-6 overflow-x-auto no-scrollbar">
+      <div className="flex items-center space-x-3 sm:space-x-5 overflow-x-auto no-scrollbar py-1">
         {/* Brand */}
         <div className="flex items-center space-x-2 shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 text-white font-mono font-bold text-base">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-sky-500 via-indigo-500 to-indigo-600 flex items-center justify-center shadow-md shadow-sky-500/20 text-white font-mono font-bold text-xs ring-1 ring-white/10">
             {"{}"}
           </div>
           <div className="hidden md:flex flex-col">
-            <span className="font-semibold text-sm tracking-tight text-slate-100 flex items-center gap-1.5">
+            <span className="font-semibold text-xs tracking-tight text-slate-100 flex items-center gap-1.5">
               JSON Studio
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800">
+              <span className="text-[9px] font-mono font-semibold px-1 py-0.2 rounded bg-sky-950/80 text-sky-400 border border-sky-800/70">
                 PRO
               </span>
             </span>
-            <span className="text-[10px] text-slate-400 -mt-0.5">
-              Formatter & Bracket Inspector
+            <span className="text-[10px] text-slate-500 leading-tight">
+              Formatter & Validator
             </span>
           </div>
         </div>
 
         {/* View Tabs */}
-        <nav className="flex items-center bg-slate-950/70 p-1 rounded-lg border border-slate-800 shrink-0">
+        <nav className="flex items-center bg-[#060910] p-1 rounded-lg border border-slate-800/80 shrink-0">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+                className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition-all ${
                   isActive
-                    ? "bg-slate-800 text-sky-400 shadow-sm shadow-slate-900 border border-slate-700/50"
+                    ? "bg-slate-800 text-sky-400 shadow-sm border border-slate-700/60"
                     : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
                 }`}
               >
                 {item.icon}
                 <span className="hidden sm:inline">{item.label}</span>
                 {item.id === "validator" && !isValid && (
-                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse ml-0.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse ml-0.5" />
                 )}
               </button>
             );
@@ -102,7 +99,7 @@ export function Navbar() {
           <div className="relative hidden md:block">
             <button
               onClick={() => setLayoutMenuOpen(!layoutMenuOpen)}
-              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors"
               title="Change Editor Layout"
             >
               {settings.layout === "split-horizontal" ? (
@@ -121,8 +118,8 @@ export function Navbar() {
                   className="fixed inset-0 z-40"
                   onClick={() => setLayoutMenuOpen(false)}
                 />
-                <div className="absolute right-0 mt-1.5 w-48 bg-slate-900 border border-slate-800 rounded-lg shadow-xl shadow-black/50 z-50 py-1 text-xs">
-                  <div className="px-3 py-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                <div className="absolute right-0 mt-1.5 w-48 bg-slate-900 border border-slate-800 rounded-lg shadow-xl shadow-black/60 z-50 py-1 text-xs">
+                  <div className="px-3 py-1.5 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
                     Editor Layout
                   </div>
                   <button
@@ -173,28 +170,15 @@ export function Navbar() {
           </div>
         )}
 
-        {/* Theme Toggle */}
-        <button
-          onClick={() => setTheme(settings.theme === "dark" ? "light" : "dark")}
-          className="p-2 rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
-          title={`Switch to ${settings.theme === "dark" ? "Light" : "Dark"} theme`}
-          aria-label="Toggle theme"
-        >
-          {settings.theme === "dark" ? (
-            <Sun className="w-4 h-4 text-amber-300" />
-          ) : (
-            <Moon className="w-4 h-4 text-sky-400" />
-          )}
-        </button>
-
         {/* Settings Button */}
         <button
           onClick={() => setIsSettingsOpen(true)}
-          className="p-2 rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
+          className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-md text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-slate-700 transition-colors flex items-center space-x-1.5"
           title="Editor & Bracket Color Settings"
           aria-label="Open settings"
         >
-          <Settings className="w-4 h-4" />
+          <Settings className="w-3.5 h-3.5 text-slate-400" />
+          <span className="hidden sm:inline text-xs">Settings</span>
         </button>
 
         {/* GitHub link */}
@@ -202,7 +186,7 @@ export function Navbar() {
           href="https://github.com"
           target="_blank"
           rel="noreferrer"
-          className="p-2 rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors hidden sm:block"
+          className="p-2 rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors hidden sm:block"
           title="GitHub Repository"
           aria-label="GitHub link"
         >
