@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   ArrowRight,
-  Wrench,
   Check,
 } from "lucide-react";
 
@@ -18,7 +17,6 @@ export function JsonValidatorView() {
     isValid,
     validationError,
     validationHint,
-    repairInput,
     jumpToPosition,
     statistics,
   } = useEditorStore();
@@ -100,7 +98,7 @@ export function JsonValidatorView() {
             )}
 
             {/* Quick Actions */}
-            <div className="flex flex-col space-y-2 pt-1">
+            <div className="pt-1">
               <button
                 onClick={() =>
                   jumpToPosition(validationError.line, validationError.column)
@@ -109,14 +107,6 @@ export function JsonValidatorView() {
               >
                 <span>Jump to Error Position</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-
-              <button
-                onClick={repairInput}
-                className="w-full flex items-center justify-center space-x-1.5 py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-medium transition-colors"
-              >
-                <Wrench className="w-3.5 h-3.5 text-amber-400" />
-                <span>Auto-Fix Common Errors</span>
               </button>
             </div>
           </div>

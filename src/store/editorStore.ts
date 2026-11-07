@@ -10,7 +10,7 @@ import {
 import { JsonValidationError, JsonStatistics } from "@/types/json";
 import { PREDEFINED_PALETTES, scanAndMatchBrackets, findEnclosingScope } from "@/lib/json/bracketMatcher";
 import { validateJson } from "@/lib/json/validator";
-import { formatJson, minifyJson, attemptRepairJson } from "@/lib/json/formatter";
+import { formatJson, minifyJson } from "@/lib/json/formatter";
 import { computeJsonStatistics } from "@/lib/json/statistics";
 import { getJsonPathAtOffset, offsetFromLineAndCol, JsonPathInfo } from "@/lib/json/jsonPath";
 import { jsonToXml, jsonToCsv, jsonToYaml, SupportedConverter } from "@/lib/json/converters";
@@ -96,7 +96,6 @@ interface EditorState {
   // Operations
   formatInput: () => void;
   minifyInput: () => void;
-  repairInput: () => void;
   clearAll: () => void;
   clearStoredData: () => void;
   saveDocument: () => void;
@@ -271,25 +270,6 @@ export const useEditorStore = create<EditorState>()(
           get().showToast("Minified JSON successfully");
         } catch (err: unknown) {
           get().showToast(`Minification failed: ${err instanceof Error ? err.message : String(err)}`);
-        }
-      },
-
-      repairInput: () => {
-        const { inputJson } = get();
-        if (!inputJson.trim()) {
-          get().showToast("Please enter or paste JSON to repair");
-          return;
-        }
-
-        try {
-          const repaired = attemptRepairJson(inputJson);
-          get().setInputJson(repaired);
-          set({ outputJson: repaired });
-          get().showToast("Repaired JSON syntax issues successfully!");
-        } catch (err: unknown) {
-          get().showToast(
-            `Unable to auto-repair: ${err instanceof Error ? err.message : String(err)}`
-          );
         }
       },
 

@@ -11,7 +11,6 @@ import {
   Download,
   Upload,
   Trash2,
-  Wrench,
   AlignLeft,
   ChevronDown,
   Save,
@@ -27,7 +26,6 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
     inputJson,
     formatInput,
     minifyInput,
-    repairInput,
     clearAll,
     saveDocument,
     hasUnsavedChanges,
@@ -133,16 +131,6 @@ export function EditorToolbar({}: EditorToolbarProps = {}) {
         >
           <Minimize2 className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Minify</span>
-        </button>
-
-        {/* Repair */}
-        <button
-          onClick={repairInput}
-          className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-amber-950/40 hover:bg-amber-950/70 text-amber-300 border border-amber-900/60 hover:border-amber-700 transition-colors active:scale-[0.98]"
-          title="Attempt Auto-Repair for unquoted keys, trailing commas, single quotes"
-        >
-          <Wrench className="w-3.5 h-3.5 text-amber-400" />
-          <span className="hidden md:inline">Fix Errors</span>
         </button>
 
         <div className="w-[1px] h-4 bg-slate-800 mx-1 shrink-0" />
